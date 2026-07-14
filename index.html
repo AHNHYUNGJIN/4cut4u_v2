@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B-side — AI 인생네컷 & 비디오 부스</title>
+  
+  <!-- Cache Control to enforce fresh loading -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://4cut4u.netlify.app/" />
+  <meta property="og:title" content="B-side — AI 인생네컷 & 비디오 부스" />
+  <meta property="og:description" content="인생네컷 사진과 촬영 비하인드(BTS) 비디오를 동시에 인화하는 리얼 스케치 포토부스" />
+  <meta property="og:image" content="/og-image.jpg" />
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://4cut4u.netlify.app/" />
+  <meta property="twitter:title" content="B-side — AI 인생네컷 & 비디오 부스" />
+  <meta property="twitter:description" content="인생네컷 사진과 촬영 비하인드(BTS) 비디오를 동시에 인화하는 리얼 스케치 포토부스" />
+  <meta property="twitter:image" content="/og-image.jpg" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts - Pretendard & Shrikhand -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+    }
+    .font-brand {
+      font-family: 'Shrikhand', cursive;
+    }
+    .mirror-view {
+      transform: scaleX(-1);
+    }
+    @keyframes flash-animation {
+      0% { opacity: 0; }
+      50% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .flash {
+      animation: flash-animation 0.3s ease-out forwards;
+    }
+  </style>
+  <!-- Firebase App & Storage Compatibility SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+</head>
+<body class="bg-[#08090d] text-zinc-100 min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-indigo-600 selection:text-white">
+
+  <header class="border-b border-zinc-900 bg-[#08090d]/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
+    <div class="max-w-4xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="location.reload()">
+        <span class="text-2xl">📸</span>
+        <h1 class="text-xl font-black tracking-tight text-white flex items-center gap-1.5">
+          B-<span class="text-indigo-500 font-brand font-normal text-2xl tracking-normal">side</span>
+        </h1>
+      </div>
+      <span class="text-xs bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 px-3 py-1 rounded-full font-semibold">
+        📸 4-CUT + 🎥 VIDEO (BTS)
+      </span>
+    </div>
+  </header>
+
+  <!-- Screen Flash Overlay -->
+  <div id="flashOverlay" class="fixed inset-0 bg-white z-50 pointer-events-none opacity-0 transition-opacity"></div>
+
+  <!-- Custom Error Modal -->
+  <div id="errorModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100] px-4">
+    <div class="bg-zinc-900 border border-zinc-850 p-6 rounded-2xl max-w-sm w-full text-center">
+      <div class="text-4xl mb-3">⚠️</div>
+      <h3 class="text-lg font-bold text-white mb-2">카메라 에러</h3>
+      <p id="errorText" class="text-sm text-zinc-400 mb-6">웹캠 장치 권한이 거부되었거나 연결되지 않았습니다.</p>
+      <button onclick="closeErrorModal()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl transition">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Info Toast/Notification Modal (No Alert) -->
+  <div id="infoModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100] px-4">
+    <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl max-w-sm w-full text-center">
+      <div class="text-4xl mb-3">💡</div>
+      <h3 id="infoModalTitle" class="text-base font-bold text-white mb-2">알림</h3>
+      <p id="infoModalText" class="text-xs text-zinc-400 mb-5 leading-relaxed"></p>
+      <button onclick="closeInfoModal()" class="w-full py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold rounded-xl text-xs transition">
+        닫기
+      </button>
+    </div>
+  </div>
+
+  <main class="flex-grow flex items-center justify-center py-8 px-4">
+    <div class="max-w-5xl w-full">
+
+      <!-- STEP 1: HOME SCREEN -->
+      <section id="stepHome" class="flex flex-col items-center text-center py-6">
+        <div class="mb-6 relative">
+          <div class="absolute -inset-1 rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 blur opacity-45"></div>
+          <span class="relative text-7xl inline-block animate-bounce duration-1000">🎥</span>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-indigo-400 leading-tight mb-3">
+          네컷 사진과 촬영 영상(BTS)을<br>동시에 담는 리얼 포토부스
+        </h2>
+        <p class="text-zinc-400 md:text-lg max-w-xl mb-10 leading-relaxed">
+          로그인이 필요 없는 <strong>1클릭 간편 업로드</strong>로 소중한 네컷 사진과 움직이는 생생한 촬영 스케치 영상을 스마트폰에 바로 담아보세요! <span class="text-indigo-400 font-semibold">(24시간 후 자동 파기)</span>
+        </p>
+
+        <!-- Dynamic Layout Selector Card Group -->
+        <div class="mb-10 w-full max-w-3xl mx-auto">
+          <h3 class="text-base font-bold text-zinc-300 mb-5 flex items-center justify-center gap-2">
+            <span>✨</span> 1단계: 마음에 드는 템플릿 레이아웃 선택
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Card 1: 세로 네컷 -->
+            <div id="layout_vertical4" onclick="selectLayoutMode('vertical4')" class="cursor-pointer bg-[#0f111a] border-2 border-zinc-800 p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-indigo-500/50 group">
+              <div class="w-16 h-36 bg-[#06070a] border border-zinc-800 rounded-lg p-1.5 flex flex-col gap-1 shadow-lg group-hover:scale-105 transition-transform duration-300">
+                <div class="w-full h-6 bg-zinc-800 rounded-sm"></div>
+                <div class="w-full h-6 bg-zinc-700 rounded-sm"></div>
+                <div class="w-full h-6 bg-zinc-800 rounded-sm"></div>
+                <div class="w-full h-6 bg-zinc-700 rounded-sm"></div>
+                <div class="w-full h-2 bg-zinc-850 rounded-sm mt-auto"></div>
+              </div>
+              <div class="text-center">
+                <h4 class="font-bold text-sm text-white">클래식 세로 네컷</h4>
+                <p class="text-[11px] text-zinc-500 mt-1">4장 연속 촬영 / 시그니처 형태</p>
+              </div>
+            </div>
+            <!-- Card 2: 2x2 네모 -->
+            <div id="layout_grid2x2" onclick="selectLayoutMode('grid2x2')" class="cursor-pointer bg-[#0f111a] border-2 border-zinc-800 p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-indigo-500/50 group">
+              <div class="w-24 h-28 bg-[#06070a] border border-zinc-800 rounded-lg p-1.5 flex flex-col gap-1.5 shadow-lg group-hover:scale-105 transition-transform duration-300">
+                <div class="grid grid-cols-2 gap-1 h-20">
+                  <div class="bg-zinc-800 rounded-sm"></div>
+                  <div class="bg-zinc-700 rounded-sm"></div>
+                  <div class="bg-zinc-850 rounded-sm"></div>
+                  <div class="bg-zinc-800 rounded-sm"></div>
+                </div>
+                <div class="w-full h-2 bg-zinc-850 rounded-sm mt-auto"></div>
+              </div>
+              <div class="text-center">
+                <h4 class="font-bold text-sm text-white">2x2 분할 네모</h4>
+                <p class="text-[11px] text-zinc-500 mt-1">4장 연속 촬영 / 2x2 바둑판 정렬</p>
+              </div>
+            </div>
+            <!-- Card 3: 폴라로이드 1컷 -->
+            <div id="layout_polaroid1" onclick="selectLayoutMode('polaroid1')" class="cursor-pointer bg-[#0f111a] border-2 border-zinc-800 p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-indigo-500/50 group">
+              <div class="w-24 h-28 bg-[#06070a] border border-zinc-800 rounded-lg p-1.5 flex flex-col shadow-lg group-hover:scale-105 transition-transform duration-300">
+                <div class="w-full h-20 bg-zinc-800 rounded-sm"></div>
+                <div class="w-full h-3 bg-zinc-850 rounded-sm mt-auto"></div>
+              </div>
+              <div class="text-center">
+                <h4 class="font-bold text-sm text-white">감성 일컷 폴라로이드</h4>
+                <p class="text-[11px] text-zinc-500 mt-1">단 1장 촬영 / 베스트 인생 한 컷</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="startShootingFlow()" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-lg rounded-2xl shadow-xl shadow-indigo-900/30 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-3">
+          비디오 부스 입장하기 🚀
+        </button>
+      </section>
+
+      <!-- STEP 2: SHOOTING SCREEN -->
+      <section id="stepShooting" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Main Camera viewport (Col-span 3) -->
+        <div class="lg:col-span-3 flex flex-col gap-4">
+          <div id="videoContainer" style="aspect-ratio: 680 / 475;" class="relative bg-[#0f111a] rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl flex items-center justify-center transition-all duration-300 max-w-3xl mx-auto w-full">
+            <!-- Cam Live View -->
+            <video id="video" autoplay playsinline class="mirror-view w-full h-full object-cover"></video>
+            
+            <!-- Countdown Overlay -->
+            <div id="countdown" class="hidden absolute inset-0 bg-black/60 flex items-center justify-center z-20">
+              <span id="countdownText" class="text-white text-8xl md:text-9xl font-black tracking-widest scale-75 animate-pulse">5</span>
+            </div>
+
+            <!-- Toast-like guide notice -->
+            <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/80 px-4 py-2 rounded-full border border-white/10 backdrop-blur text-xs md:text-sm font-semibold tracking-wide flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+              <span id="shootingStatusText">촬영이 시작되면 비디오 녹화도 동시에 가동됩니다!</span>
+            </div>
+          </div>
+
+          <!-- Shooting Trigger Button / Progress -->
+          <div class="flex items-center justify-between bg-[#0f111a]/60 border border-zinc-800/80 p-4 rounded-2xl">
+            <div class="flex items-center gap-4">
+              <span class="text-sm font-semibold text-zinc-400">촬영 진행률</span>
+              <div class="flex gap-2" id="progressDots">
+                <!-- Dynamically Populated by selected layout -->
+              </div>
+            </div>
+            
+            <button id="btnStartCapture" onclick="startCountdownSequence()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-900/20">
+              📸 연속 촬영 & 동영상 녹화 시작
+            </button>
+          </div>
+        </div>
+
+        <!-- Sidebar: Film strips preview (Col-span 1) -->
+        <div class="flex flex-col gap-4">
+          <h3 class="font-bold text-zinc-300 text-sm flex items-center gap-1.5 px-1">
+            <span>🎞️</span> 실시간 필름 조각
+          </h3>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-col gap-3 min-h-[300px] justify-between shadow-inner">
+            <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5" id="miniPreviews">
+              <!-- Previews populated dynamically -->
+            </div>
+            <div class="pt-3 border-t border-zinc-800 text-[10px] text-indigo-400 text-center font-semibold">
+              🎬 움직이는 동안의 모든 순간이 비디오 파일로 보관됩니다.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: DECORATE & CUSTOMIZE STUDIO -->
+      <section id="stepDecorate" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Editor Left (Col 5) - Control Panel -->
+        <div class="lg:col-span-5 flex flex-col gap-6 order-2 lg:order-1">
+          <div class="bg-[#0f111a] border border-zinc-800/80 rounded-3xl p-6 flex flex-col gap-6">
+            
+            <!-- Frame Color Option Selector -->
+            <div>
+              <h4 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-1.5">
+                🎨 프레임 스킨 설정
+              </h4>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="setFrameStyle('white')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-white text-zinc-900 font-bold text-xs hover:scale-105 transition shadow">Classic White</button>
+                <button onclick="setFrameStyle('black')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-black text-white font-bold text-xs hover:scale-105 transition shadow">Classic Black</button>
+                <button onclick="setFrameStyle('pink')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-pink-100 text-pink-600 font-bold text-xs hover:scale-105 transition shadow">Pastel Pink</button>
+                <button onclick="setFrameStyle('mint')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-teal-50 text-teal-600 font-bold text-xs hover:scale-105 transition shadow">Soft Mint</button>
+                <button onclick="setFrameStyle('retro')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-indigo-950 text-indigo-300 font-bold text-xs hover:scale-105 transition shadow">Retro Violet</button>
+                <button onclick="setFrameStyle('darkGray')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-zinc-800 text-zinc-100 font-bold text-xs hover:scale-105 transition shadow">Deep Dark</button>
+              </div>
+            </div>
+
+            <!-- Custom Filters Options -->
+            <div>
+              <h4 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-1.5">
+                ✨ 감성 필터 적용 (사진전용)
+              </h4>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="applyFilter('none')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">원본 그대로</button>
+                <button onclick="applyFilter('grayscale')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">감성 흑백</button>
+                <button onclick="applyFilter('sepia')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">빈티지 브라운</button>
+                <button onclick="applyFilter('warm')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">따뜻한 봄날</button>
+                <button onclick="applyFilter('cool')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">푸르던 여름</button>
+                <button onclick="applyFilter('bright')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">투명 브라이트</button>
+              </div>
+            </div>
+
+            <!-- Sticker Stamps Selection -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <h4 class="text-sm font-bold text-zinc-300 flex items-center gap-1.5">
+                  🧸 스티커 스탬프 꾸미기
+                </h4>
+                <button onclick="clearStickers()" class="text-[10px] text-red-400 hover:underline">스티커 전부 삭제</button>
+              </div>
+              <p class="text-[11px] text-zinc-500 mb-3">스티커 아이콘을 선택하고 오른쪽 사진을 클릭해 원하는 위치에 배치하세요!</p>
+              <div class="flex flex-wrap gap-2.5 p-3 bg-[#06070a]/60 rounded-xl border border-zinc-850">
+                <button onclick="selectSticker('❤️')" id="btnSticker_❤️" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">❤️</button>
+                <button onclick="selectSticker('⭐')" id="btnSticker_⭐" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">⭐</button>
+                <button onclick="selectSticker('🎀')" id="btnSticker_🎀" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">🎀</button>
+                <button onclick="selectSticker('🕶️')" id="btnSticker_🕶️" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">🕶️</button>
+                <button onclick="selectSticker('✨')" id="btnSticker_✨" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">✨</button>
+                <button onclick="selectSticker('👑')" id="btnSticker_👑" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">👑</button>
+                <button onclick="selectSticker('😸')" id="btnSticker_😸" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">😸</button>
+                <button onclick="selectSticker('🍀')" id="btnSticker_🍀" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">🍀</button>
+              </div>
+            </div>
+
+            <!-- Custom text captions -->
+            <div>
+              <h4 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-1.5">
+                ✍️ 하단 라벨 텍스트 입력
+              </h4>
+              <div class="flex flex-col gap-2">
+                <input type="text" id="customText" oninput="updateCanvas()" value="가장 우리다웠던 B-side" class="w-full bg-[#06070a] border border-zinc-850 px-3.5 py-2 rounded-xl text-sm text-zinc-200 focus:outline-none focus:border-indigo-500" placeholder="프레임 하단 문구를 적어주세요.">
+                <input type="text" id="customDate" oninput="updateCanvas()" value="2026.07.13" class="w-full bg-[#06070a] border border-zinc-850 px-3.5 py-2 rounded-xl text-xs text-zinc-400 focus:outline-none focus:border-indigo-500" placeholder="날짜나 부가 문구">
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Finalizing Controls -->
+          <div class="flex gap-3">
+            <button onclick="resetBooth()" class="flex-1 py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold rounded-xl transition">
+              다시 촬영하기 🔄
+            </button>
+            <button onclick="generateFinalImage()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl transition shadow-xl shadow-indigo-900/20">
+              인화하기 (완성) 🥳
+            </button>
+          </div>
+        </div>
+
+        <!-- Editor Right (Col 7) - Real-time Preview Area -->
+        <div class="lg:col-span-7 flex flex-col md:flex-row items-center justify-center gap-6 order-1 lg:order-2">
+          
+          <div class="flex flex-col items-center">
+            <h3 class="text-xs font-bold text-zinc-500 mb-2 tracking-widest uppercase">PHOTO PREVIEW</h3>
+            <!-- Frame Canvas Wrap -->
+            <div class="relative bg-zinc-900/40 p-3 border border-zinc-800 rounded-3xl shadow-2xl">
+              <!-- Interactivity Container for placing stickers on scaled canvas representation -->
+              <div class="relative cursor-crosshair group max-w-[200px]" id="canvasInteractContainer" onclick="handleCanvasStickerPlacement(event)">
+                <!-- Dynamic Canvas -->
+                <canvas id="photoCanvas" width="800" height="2400" class="max-w-full h-auto rounded shadow-lg border border-zinc-800 transition-colors duration-200"></canvas>
+                
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none rounded">
+                  <span class="bg-indigo-600 text-white text-[10px] px-2 py-1.5 rounded-full font-bold">탭 후 클릭하여 부착</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video BTS Preview -->
+          <div class="flex flex-col items-center">
+            <h3 class="text-xs font-bold text-indigo-400 mb-2 tracking-widest uppercase">🎥 BTS VIDEO PREVIEW</h3>
+            <div class="bg-zinc-900/40 p-3 border border-zinc-800 rounded-3xl shadow-2xl max-w-[200px] w-full">
+              <div class="aspect-[2/3] w-full bg-zinc-950 rounded-xl overflow-hidden relative flex items-center justify-center">
+                <video id="btsVideoPreview" autoplay loop muted playsinline class="w-full h-full object-cover"></video>
+                <div id="btsCompilingOverlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-[10px] text-zinc-300">
+                  <span class="animate-spin text-lg mb-1">🌀</span> BTS 비디오<br>4배속 인화 중...
+                </div>
+                <span class="absolute top-2 right-2 bg-red-600 text-[10px] text-white px-1.5 py-0.5 rounded font-black tracking-wider animate-pulse">REC SUCCESS</span>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- STEP 4: FINAL RESULTS & SHARINGS -->
+      <section id="stepResult" class="hidden flex flex-col items-center justify-center py-4 animate-fadeIn">
+        <span class="text-5xl mb-4">🎉</span>
+        <h2 class="text-3xl font-black text-white mb-2 text-center">인생네컷과 비디오가 완성되었습니다!</h2>
+        <p class="text-zinc-400 text-sm mb-8 text-center max-w-2xl leading-relaxed">
+          완성된 작품은 하단 버튼을 눌러 기기에 즉시 직접 소장(다운로드)할 수 있습니다.<br>
+          스마트폰 전송을 위한 <strong>클라우드 연동 및 QR 코드는 희망하시는 경우에만 선택적으로 전송</strong>해 주시면 됩니다.
+        </p>
+
+        <!-- Final high resolution output display wrapper -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 w-full max-w-4xl mb-8">
+          
+          <!-- Photo display (Col 4) -->
+          <div class="md:col-span-4 flex flex-col items-center justify-center gap-2">
+            <h4 class="text-xs font-bold text-zinc-500 uppercase tracking-widest">📸 최종 인화 사진</h4>
+            <div class="bg-[#0f111a] p-3 rounded-3xl border border-zinc-800 shadow-2xl max-w-[190px]">
+              <img id="finalImg" src="" alt="인생네컷 최종 결과물" class="rounded w-full shadow-md">
+            </div>
+          </div>
+
+          <!-- Video Display (Col 4) -->
+          <div class="md:col-span-4 flex flex-col items-center justify-center gap-2">
+            <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest">🎥 비디오 (BTS)</h4>
+            <div class="bg-[#0f111a] p-3 rounded-3xl border border-zinc-800 shadow-2xl max-w-[190px] w-full aspect-[2/3]">
+              <video id="finalVideoPlayer" controls autoplay loop muted playsinline class="rounded-xl w-full h-full object-cover shadow-md"></video>
+            </div>
+          </div>
+
+          <!-- Actions & QR (Col 4) -->
+          <div class="md:col-span-4 flex flex-col justify-center gap-4">
+            
+            <!-- QR Simulation Kiosk Code (Double QR Display - Vertical Stack for zero interference) -->
+            <div class="bg-[#0f111a] border border-zinc-800 p-5 rounded-2xl flex flex-col items-center text-center">
+              <h4 class="text-sm font-black text-white mb-4">📱 QR 코드 스캔 저장</h4>
+              
+              <div class="flex flex-col gap-5 items-center justify-center w-full relative">
+                <!-- Photo QR (Top) -->
+                <div class="flex flex-col items-center gap-1.5 w-full max-w-[140px]">
+                  <span class="text-[10px] font-extrabold text-zinc-400">📸 사진 QR (위)</span>
+                  <div class="bg-white p-2 rounded-lg shadow w-full aspect-square flex items-center justify-center relative overflow-hidden">
+                    <img id="photoQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://4cut4u.netlify.app" alt="사진 QR" class="w-full h-full">
+                    <div id="photoQrLoadingOverlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-[8px] text-zinc-300">
+                      <span class="animate-spin text-sm mb-0.5">🌀</span> 전송 중
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Divider Line -->
+                <div id="qrDividerLine" class="w-full border-t border-zinc-800/80 my-1"></div>
+
+                <!-- Video QR (Bottom) -->
+                <div id="videoQrContainer" class="flex flex-col items-center gap-1.5 w-full max-w-[140px]">
+                  <span class="text-[10px] font-extrabold text-indigo-400">🎥 비디오 QR (아래)</span>
+                  <div class="bg-white p-2 rounded-lg shadow w-full aspect-square flex items-center justify-center relative overflow-hidden">
+                    <img id="videoQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://4cut4u.netlify.app" alt="비디오 QR" class="w-full h-full">
+                    <div id="videoQrLoadingOverlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-[8px] text-zinc-300">
+                      <span class="animate-spin text-sm mb-0.5">🌀</span> 전송 중
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <p id="qrLabelDesc" class="text-[10px] text-zinc-400 mt-4 leading-relaxed">
+                아래 1클릭 업로드 시 고화질로 스마트폰에 다운로드할 수 있는 개별 QR 코드가 생성됩니다!
+              </p>
+            </div>
+
+            <!-- Auto-delete cloud upload notice -->
+            <div class="bg-[#0f111a] border border-zinc-850 p-4 rounded-xl flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-zinc-400">☁️ 클라우드 백업 (선택 사항)</span>
+                <span class="text-[10px] bg-red-900/30 text-red-400 px-2 py-0.5 rounded-full font-bold">24시간 후 자동 파기</span>
+              </div>
+              
+              <!-- PC Environment Guard Warning Alert Box -->
+              <div class="bg-amber-950/40 border border-amber-900/50 p-3 rounded-lg text-[10px] text-amber-400 leading-relaxed">
+                <p class="font-extrabold flex items-center gap-1 mb-1">
+                  <span>📱</span> 모바일 브라우저 전용 권장 안내
+                </p>
+                PC 및 일부 모바일 환경에서는 백신, 광고 차단 프로그램(AdBlock 등)으로 인해 클라우드 연동이 차단될 수 있습니다. <strong>문제가 지속되는 경우 크롬(Chrome)이나 사파리(Safari) 기본 브라우저를 이용해 주세요.</strong>
+              </div>
+
+              <div id="uploadStatusBox" class="hidden text-center py-2 rounded-lg text-xs font-semibold"></div>
+              
+              <button id="btnAnonymousUpload" onclick="uploadToCloud()" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
+                ☁️ 1클릭 클라우드 업로드 & QR 활성화
+              </button>
+            </div>
+
+            <!-- Share Buttons & Actions -->
+            <div class="flex flex-col gap-2">
+              <button onclick="downloadOutput()" class="w-full py-2.5 bg-zinc-850 hover:bg-zinc-800 border border-zinc-750 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+                📥 PC/모바일에 사진 즉시 저장
+              </button>
+              <button onclick="downloadVideoOutput()" class="w-full py-2.5 bg-zinc-850 hover:bg-zinc-800 border border-zinc-750 text-indigo-400 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+                🎬 PC/모바일에 비디오 즉시 저장
+              </button>
+              <button onclick="resetBooth()" class="w-full py-2 bg-[#0f111a] hover:bg-zinc-850 text-zinc-400 text-[11px] font-semibold rounded-xl transition">
+                새로 찍으러 가기 🔄
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-900 bg-[#06070a]/80 py-6 text-center text-zinc-500 text-xs">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <p>© 2026 B-side. Auto-purged Temporary Storage Connected.</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-zinc-300 transition">Terms</a>
+        <a href="#" class="hover:text-zinc-300 transition">Privacy</a>
+        <a href="https://github.com" target="_blank" class="hover:text-zinc-300 transition">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Firebase Configuration ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6cGcBSc4KahHxiInDPAlQ4RKSo0m8h7o",
+      authDomain: "project4pe.firebaseapp.com",
+      projectId: "project4pe",
+      storageBucket: "project4pe.firebasestorage.app",
+      messagingSenderId: "748765701913",
+      appId: "1:748765701913:web:8e8ac26ee999b9cb8c0788"
+    };
+
+    // Firebase 초기화
+    if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    // --- Application State Management ---
+    let stream = null;
+    let photos = []; 
+    let capturedFrames = []; 
+    let selectedLayout = 'vertical4'; // 'vertical4', 'grid2x2', 'polaroid1'
+    let totalPhotosNeeded = 4;
+    let shootingTimeout = null;
+    let countdownInterval = null;
+
+    // Decorate options state
+    let activeFrameColor = 'white'; 
+    let activeFilter = 'none'; 
+    let selectedStickerIcon = null;
+    let stickers = []; 
+
+    // MediaRecorder State for BTS Video
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let finalVideoBlob = null;
+    let finalVideoUrl = null;
+
+    // Direct File Links
+    let cloudPhotoUrl = null;
+    let cloudVideoUrl = null;
+    let currentQRMode = 'photo'; // photo, video
+
+    // Background Timelapse Frame Capture State
+    let capturedFramesBitmaps = [];
+    let frameCaptureInterval = null;
+
+    // Audio Context Synthesizer
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Sound effect: Beep
+    function playBeep(freq, duration) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.frequency.value = freq;
+        osc.type = 'sine';
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (err) {
+        console.error("Audio beep fail", err);
+      }
+    }
+
+    // Sound effect: Camera shutter click
+    function playShutterSound() {
+      if (!audioCtx) return;
+      try {
+        const bufferSize = audioCtx.sampleRate * 0.15; 
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const noiseFilter = audioCtx.createBiquadFilter();
+        noiseFilter.type = 'bandpass';
+        noiseFilter.frequency.value = 1000;
+
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.14);
+
+        noise.connect(noiseFilter);
+        noiseFilter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        noise.start();
+      } catch (err) {
+        console.error("Audio shutter fail", err);
+      }
+    }
+
+    // Custom Alert Modals Replacement (Avoid Native Alerts)
+    function showInfoModal(title, text) {
+      document.getElementById('infoModalTitle').textContent = title;
+      document.getElementById('infoModalText').textContent = text;
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal').classList.add('hidden');
+    }
+
+    // --- Select Layout Mode before entry ---
+    function selectLayoutMode(mode) {
+      selectedLayout = mode;
+      totalPhotosNeeded = mode === 'polaroid1' ? 1 : 4;
+
+      // [라이브 프리뷰 비율 동적 매칭]
+      const videoContainer = document.getElementById('videoContainer');
+      if (videoContainer) {
+        if (mode === 'vertical4') {
+          videoContainer.style.aspectRatio = '680 / 475';
+        } else if (mode === 'grid2x2') {
+          videoContainer.style.aspectRatio = '520 / 460';
+        } else if (mode === 'polaroid1') {
+          videoContainer.style.aspectRatio = '880 / 750';
+        }
+      }
+      
+      const modes = ['vertical4', 'grid2x2', 'polaroid1'];
+      modes.forEach(m => {
+        const el = document.getElementById(`layout_${m}`);
+        if (!el) return;
+        
+        if (m === mode) {
+          el.classList.remove('border-zinc-800');
+          el.classList.remove('bg-[#0f111a]');
+          el.classList.add('border-indigo-500');
+          el.classList.add('bg-indigo-950/30');
+          
+          el.style.borderColor = '#6366f1';
+          el.style.backgroundColor = 'rgba(30, 27, 75, 0.4)';
+        } else {
+          el.classList.remove('border-indigo-500');
+          el.classList.remove('bg-indigo-950/30');
+          el.classList.add('border-zinc-800');
+          el.classList.add('bg-[#0f111a]');
+          
+          el.style.borderColor = '#27272a';
+          el.style.backgroundColor = '#0f111a';
+        }
+      });
+    }
+
+    // --- Screen Transitions ---
+    function showStep(stepId) {
+      document.getElementById('stepHome').classList.add('hidden');
+      document.getElementById('stepShooting').classList.add('hidden');
+      document.getElementById('stepDecorate').classList.add('hidden');
+      document.getElementById('stepResult').classList.add('hidden');
+
+      document.getElementById(stepId).classList.remove('hidden');
+
+      if (stepId === 'stepShooting') {
+        initCamera();
+      } else if (stepId !== 'stepDecorate' && stepId !== 'stepResult') {
+        stopCamera();
+      }
+    }
+
+    // --- Camera Handler (WebRTC) ---
+    async function initCamera() {
+      const video = document.getElementById('video');
+      photos = [];
+      capturedFrames = [];
+      recordedChunks = [];
+      finalVideoBlob = null;
+      finalVideoUrl = null;
+      cloudPhotoUrl = null;
+      cloudVideoUrl = null;
+      updateProgressIndicators();
+      
+      document.getElementById('btnStartCapture').disabled = false;
+      document.getElementById('btnStartCapture').classList.remove('opacity-50');
+      document.getElementById('btnStartCapture').textContent = "📸 연속 촬영 & 동영상 녹화 시작";
+      document.getElementById('shootingStatusText').textContent = "촬영 시작 버튼을 눌러주세요! (자동 비디오 녹화 병행)";
+
+      // https 미지원 브라우저 및 인앱 브라우저 크래시 사전 방어
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('errorText').textContent = "카메라 장치를 사용할 수 없는 보안/OS 환경입니다. Safari, Chrome 또는 Edge의 최신 기본 브라우저 및 HTTPS 프로토콜을 사용해 주세요.";
+        document.getElementById('errorModal').classList.remove('hidden');
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            facingMode: 'user'
+          },
+          audio: false
+        });
+        video.srcObject = stream;
+      } catch (error) {
+        console.error("Unable to access camera", error);
+        document.getElementById('errorText').textContent = "웹캠에 접근할 수 없습니다. 웹캠 장치 허용 권한 혹은 케이블 연결을 확인해 주세요.";
+        document.getElementById('errorModal').classList.remove('hidden');
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+    }
+
+    // Modal control
+    function closeErrorModal() {
+      document.getElementById('errorModal').classList.add('hidden');
+      showStep('stepHome');
+    }
+
+    function startShootingFlow() {
+      showStep('stepShooting');
+    }
+
+    // --- MediaRecorder: Timelapse Frame Capture ---
+    function startVideoRecording() {
+      if (!stream) return;
+      recordedChunks = [];
+      capturedFramesBitmaps = [];
+      
+      if (frameCaptureInterval) clearInterval(frameCaptureInterval);
+
+      const video = document.getElementById('video');
+      
+      // 133ms(7.5fps) 주기로 실시간 프레임을 이미지 비트맵으로 캡처
+      // 최종적으로 30fps로 컴파일하여 4배속 타임랩스 비디오(30 / 7.5 = 4)를 만듭니다.
+      frameCaptureInterval = setInterval(() => {
+        if (video && video.readyState >= 2) { // HAVE_CURRENT_DATA
+          createImageBitmap(video).then(bitmap => {
+            capturedFramesBitmaps.push(bitmap);
+          }).catch(err => console.warn("Frame capture skipped", err));
+        }
+      }, 133);
+      
+      console.log("BTS Timelapse capture started at 7.5 fps (4x target)...");
+    }
+
+    function stopVideoRecording() {
+      if (frameCaptureInterval) {
+        clearInterval(frameCaptureInterval);
+        frameCaptureInterval = null;
+      }
+      console.log(`BTS Timelapse capture finished. Captured: ${capturedFramesBitmaps.length} frames.`);
+      
+      // 비하인드 비디오 4배속 컴파일 엔진 가동
+      compileFastVideo();
+    }
+
+    // --- 4x Speed Video Compiling Engine (Background Rendering) ---
+    async function compileFastVideo() {
+      const overlay = document.getElementById('btsCompilingOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+
+      if (capturedFramesBitmaps.length === 0) {
+        console.warn("No frames captured to compile video.");
+        if (overlay) overlay.classList.add('hidden');
+        return;
+      }
+
+      const compileCanvas = document.createElement('canvas');
+      // BTS 프리뷰 비율인 세로 2:3 크기 규격화 (360x540)
+      compileCanvas.width = 360;
+      compileCanvas.height = 540;
+      const compileCtx = compileCanvas.getContext('2d');
+
+      let compileStream;
+      try {
+        compileStream = compileCanvas.captureStream(30); // 30 fps 녹화 스트림 생성
+      } catch (err) {
+        console.error("Canvas captureStream is not supported in this browser.", err);
+        if (overlay) overlay.classList.add('hidden');
+        return;
+      }
+
+      // iOS 및 모바일 최적 브라우저 호환성을 위한 4가지 코덱 체인 폴백 구조 설계
+      let options = { mimeType: 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"' };
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options.mimeType = 'video/mp4';
+      }
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options.mimeType = 'video/webm; codecs=vp9';
+      }
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options.mimeType = 'video/webm; codecs=vp8';
+      }
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options.mimeType = 'video/webm';
+      }
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options.mimeType = ''; // 기본 브라우저 내장 포맷 자동 지정
+      }
+
+      console.log("Selected MediaRecorder MimeType: ", options.mimeType);
+
+      let compileRecorder;
+      try {
+        compileRecorder = new MediaRecorder(compileStream, options);
+      } catch (recErr) {
+        console.warn("MediaRecorder init with options failed, falling back to default.", recErr);
+        compileRecorder = new MediaRecorder(compileStream);
+      }
+
+      const chunks = [];
+
+      compileRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+
+      compileRecorder.onstop = () => {
+        finalVideoBlob = new Blob(chunks, { type: compileRecorder.mimeType || 'video/mp4' });
+        finalVideoUrl = URL.createObjectURL(finalVideoBlob);
+
+        document.getElementById('btsVideoPreview').src = finalVideoUrl;
+        document.getElementById('finalVideoPlayer').src = finalVideoUrl;
+
+        if (overlay) overlay.classList.add('hidden');
+        
+        // 메모리 절약을 위해 수집한 비트맵 자원 해제
+        capturedFramesBitmaps.forEach(bitmap => {
+          if (bitmap && bitmap.close) bitmap.close();
+        });
+        capturedFramesBitmaps = [];
+      };
+
+      compileRecorder.start();
+
+      let frameIndex = 0;
+      
+      // 33ms(30fps) 속도로 캔버스에 프레임들을 밀어내며 녹화 진행 (정확히 4배속 비디오 렌더링 완료)
+      const drawInterval = setInterval(() => {
+        if (frameIndex >= capturedFramesBitmaps.length) {
+          clearInterval(drawInterval);
+          try {
+            compileRecorder.stop();
+          } catch (e) {
+            console.error("compileRecorder stop fail", e);
+          }
+          return;
+        }
+
+        const bitmap = capturedFramesBitmaps[frameIndex];
+        
+        compileCtx.fillStyle = '#000000';
+        compileCtx.fillRect(0, 0, compileCanvas.width, compileCanvas.height);
+
+        // 사용자가 실시간으로 보는 좌우반전 상태 그대로 렌더링하도록 캔버스 축 대칭이동
+        compileCtx.save();
+        compileCtx.translate(compileCanvas.width, 0);
+        compileCtx.scale(-1, 1);
+
+        // 16:9 가로형 캠을 세로형 2:3 비율로 중앙 정렬 및 여백 채움(Cover-crop) 처리
+        const imgW = bitmap.width;
+        const imgH = bitmap.height;
+        const imgRatio = imgW / imgH;
+        const targetRatio = compileCanvas.width / compileCanvas.height;
+
+        let drawW, drawH, drawX, drawY;
+        if (imgRatio > targetRatio) {
+          drawH = compileCanvas.height;
+          drawW = compileCanvas.height * imgRatio;
+          drawX = -(drawW - compileCanvas.width) / 2;
+          drawY = 0;
+        } else {
+          drawW = compileCanvas.width;
+          drawH = compileCanvas.width / imgRatio;
+          drawX = 0;
+          drawY = -(drawH - compileCanvas.height) / 2;
+        }
+
+        compileCtx.drawImage(bitmap, drawX, drawY, drawW, drawH);
+        compileCtx.restore();
+
+        // 렌더링에 사용 완료된 단일 비트맵 자원은 즉시 가비지 컬렉터로 반환하여 메모리 누수 방지
+        if (bitmap && bitmap.close) {
+          bitmap.close();
+        }
+
+        frameIndex++;
+      }, 33);
+    }
+
+    // --- Automated Multi-Shot Capture System (with Remote Shutter Remote) ---
+    function startCountdownSequence() {
+      document.getElementById('btnStartCapture').disabled = true;
+      document.getElementById('btnStartCapture').classList.add('opacity-50');
+      
+      let photoCount = 0;
+      let timeRemaining = 0;
+      let isCapturedThisTurn = false;
+      
+      startVideoRecording();
+
+      // 스페이스바 / 비디오 화면 클릭 격발 핸들러
+      function handleShutterTrigger(e) {
+        if (e.type === 'keydown' && e.code !== 'Space') return;
+        if (e.type === 'keydown') e.preventDefault(); 
+        
+        if (isCapturedThisTurn) return;
+        isCapturedThisTurn = true;
+        
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        
+        const countdownEl = document.getElementById('countdown');
+        if (countdownEl) countdownEl.classList.add('hidden');
+        
+        executeIndividualCapture(photoCount);
+        photoCount++;
+        
+        setTimeout(captureNext, 1200);
+      }
+
+      window.addEventListener('keydown', handleShutterTrigger);
+      const videoContainer = document.getElementById('videoContainer');
+      if (videoContainer) {
+        videoContainer.addEventListener('click', handleShutterTrigger);
+        videoContainer.classList.add('cursor-pointer');
+      }
+
+      function cleanUpShutterListeners() {
+        window.removeEventListener('keydown', handleShutterTrigger);
+        if (videoContainer) {
+          videoContainer.removeEventListener('click', handleShutterTrigger);
+          videoContainer.classList.remove('cursor-pointer');
+        }
+      }
+
+      function captureNext() {
+        if (photoCount >= totalPhotosNeeded) {
+          cleanUpShutterListeners();
+          stopVideoRecording();
+          document.getElementById('shootingStatusText').textContent = "촬영 완료! 비디오 가공 및 프리뷰 생성 중...";
+          
+          setTimeout(() => {
+            prepareDecorateStudio();
+          }, 1500);
+          return;
+        }
+
+        isCapturedThisTurn = false;
+        timeRemaining = 5;
+        const countdownEl = document.getElementById('countdown');
+        const countdownTextEl = document.getElementById('countdownText');
+        
+        countdownEl.classList.remove('hidden');
+        countdownTextEl.textContent = timeRemaining;
+        document.getElementById('shootingStatusText').textContent = `곧 ${photoCount + 1}번째 찰칵! [Space키] 또는 [화면 클릭] 시 바로 촬영!`;
+        playBeep(880, 0.1);
+
+        countdownInterval = setInterval(() => {
+          timeRemaining--;
+          if (timeRemaining > 0) {
+            countdownTextEl.textContent = timeRemaining;
+            playBeep(880, 0.1);
+          } else {
+            isCapturedThisTurn = true;
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            countdownEl.classList.add('hidden');
+            
+            executeIndividualCapture(photoCount);
+            photoCount++;
+            
+            setTimeout(captureNext, 1200);
+          }
+        }, 1000);
+      }
+
+      captureNext();
+    }
+
+    function executeIndividualCapture(index) {
+      const video = document.getElementById('video');
+      playShutterSound();
+
+      const flashOverlay = document.getElementById('flashOverlay');
+      flashOverlay.style.opacity = '1';
+      setTimeout(() => {
+        flashOverlay.style.opacity = '0';
+      }, 150);
+
+      const capCanvas = document.createElement('canvas');
+      capCanvas.width = video.videoWidth || 1280;
+      capCanvas.height = video.videoHeight || 720;
+      
+      const ctx = capCanvas.getContext('2d');
+      ctx.translate(capCanvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, capCanvas.width, capCanvas.height);
+      
+      const dataUrl = capCanvas.toDataURL('image/jpeg', 0.95);
+      photos.push(dataUrl);
+
+      const img = new Image();
+      img.onload = () => {
+        capturedFrames.push(img);
+        updateCanvas(); 
+      };
+      img.src = dataUrl;
+
+      updateProgressIndicators();
+    }
+
+    function updateProgressIndicators() {
+      const previewContainer = document.getElementById('miniPreviews');
+      previewContainer.innerHTML = '';
+
+      // Adjust preview columns layout dynamically
+      if (selectedLayout === 'polaroid1') {
+        previewContainer.className = "grid grid-cols-1 gap-2.5";
+      } else {
+        previewContainer.className = "grid grid-cols-2 lg:grid-cols-1 gap-2.5";
+      }
+
+      for (let i = 0; i < totalPhotosNeeded; i++) {
+        const wrap = document.createElement('div');
+        wrap.className = 'aspect-video bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden flex items-center justify-center text-xs relative';
+        
+        if (photos[i]) {
+          const img = document.createElement('img');
+          img.src = photos[i];
+          img.className = 'w-full h-full object-cover';
+          wrap.appendChild(img);
+          
+          const badge = document.createElement('span');
+          badge.className = 'absolute top-1.5 left-1.5 bg-indigo-600 text-white font-extrabold text-[10px] px-1.5 py-0.5 rounded';
+          badge.textContent = `${i + 1}번째`;
+          wrap.appendChild(badge);
+        } else {
+          wrap.textContent = `${i + 1}번째 컷`;
+        }
+        previewContainer.appendChild(wrap);
+      }
+
+      // Dynamic dots based on layout
+      const dotsContainer = document.getElementById('progressDots');
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < totalPhotosNeeded; i++) {
+        const dot = document.createElement('span');
+        if (i < photos.length) {
+          dot.className = "w-4 h-4 rounded-full bg-indigo-500 border border-indigo-400 shadow-md shadow-indigo-600/50";
+        } else {
+          dot.className = "w-4 h-4 rounded-full bg-zinc-800 border border-zinc-700";
+        }
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    // --- STEP 3: Customize Decorator Studio Logic ---
+    function prepareDecorateStudio() {
+      showStep('stepDecorate');
+      const today = new Date();
+      const formattedDate = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+      document.getElementById('customDate').value = formattedDate;
+
+      // Adapt dynamic interact boundaries width to prevent distortion scaling
+      const interactContainer = document.getElementById('canvasInteractContainer');
+      if (selectedLayout === 'vertical4') {
+        interactContainer.style.maxWidth = '200px';
+      } else if (selectedLayout === 'grid2x2') {
+        interactContainer.style.maxWidth = '320px';
+      } else { // polaroid1
+        interactContainer.style.maxWidth = '280px';
+      }
+
+      stickers = [];
+      activeFilter = 'none';
+      activeFrameColor = 'white';
+
+      setTimeout(() => {
+        updateCanvas();
+      }, 100);
+    }
+
+    function setFrameStyle(color) {
+      activeFrameColor = color;
+      updateCanvas();
+    }
+
+    function applyFilter(filterName) {
+      activeFilter = filterName;
+      updateCanvas();
+    }
+
+    // Sticker controls
+    function selectSticker(emoji) {
+      const btns = document.querySelectorAll('.sticker-btn');
+      btns.forEach(btn => btn.classList.remove('bg-indigo-600', 'ring-2', 'ring-indigo-400'));
+
+      if (selectedStickerIcon === emoji) {
+        selectedStickerIcon = null;
+      } else {
+        selectedStickerIcon = emoji;
+        const selectedBtn = document.getElementById(`btnSticker_${emoji}`);
+        if (selectedBtn) {
+          selectedBtn.classList.add('bg-indigo-600', 'ring-2', 'ring-indigo-400');
+        }
+      }
+    }
+
+    function clearStickers() {
+      stickers = [];
+      updateCanvas();
+    }
+
+    function handleCanvasStickerPlacement(e) {
+      if (!selectedStickerIcon) return;
+
+      const container = document.getElementById('canvasInteractContainer');
+      const rect = container.getBoundingClientRect();
+
+      const xRatio = (e.clientX - rect.left) / rect.width;
+      const yRatio = (e.clientY - rect.top) / rect.height;
+
+      stickers.push({
+        emoji: selectedStickerIcon,
+        xRatio: xRatio,
+        yRatio: yRatio,
+        size: 70 
+      });
+
+      updateCanvas();
+    }
+
+    // --- Core Canvas Renderer (Dynamic Frame Layout Architect) ---
+    function updateCanvas() {
+      const canvas = document.getElementById('photoCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let canvasW = 800;
+      let canvasH = 2400;
+
+      if (selectedLayout === 'vertical4') {
+        canvasW = 800;
+        canvasH = 2400;
+      } else if (selectedLayout === 'grid2x2') {
+        canvasW = 1200;
+        canvasH = 1500;
+      } else if (selectedLayout === 'polaroid1') {
+        canvasW = 1000;
+        canvasH = 1250;
+      }
+
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+
+      let skinBg = '#FFFFFF';
+      if (activeFrameColor === 'white') skinBg = '#FFFFFF';
+      else if (activeFrameColor === 'black') skinBg = '#0E0E10';
+      else if (activeFrameColor === 'pink') skinBg = '#FCE7F3'; 
+      else if (activeFrameColor === 'mint') skinBg = '#E6F4F1';
+      else if (activeFrameColor === 'retro') skinBg = '#312E81'; 
+      else if (activeFrameColor === 'darkGray') skinBg = '#27272A';
+
+      ctx.fillStyle = skinBg;
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // --- Draw Images and Calculate Positions ---
+      if (selectedLayout === 'vertical4') {
+        const padTop = 60;
+        const padSide = 60;
+        const gapY = 40;
+        const cardSlotW = canvasW - (padSide * 2); 
+        const cardSlotH = 475; 
+
+        for (let i = 0; i < totalPhotosNeeded; i++) {
+          const destY = padTop + (i * (cardSlotH + gapY));
+          drawSinglePhotoSlot(ctx, i, padSide, destY, cardSlotW, cardSlotH);
+        }
+        const bottomAreaY = padTop + (totalPhotosNeeded * (cardSlotH + gapY)) + 20;
+        drawBrandAndCaptions(ctx, canvasW, bottomAreaY);
+
+      } else if (selectedLayout === 'grid2x2') {
+        const padTop = 60;
+        const padSide = 60;
+        const gapX = 40;
+        const gapY = 40;
+        const cardSlotW = 520; 
+        const cardSlotH = 460; 
+
+        const slots = [
+          { x: padSide, y: padTop },
+          { x: padSide + cardSlotW + gapX, y: padTop },
+          { x: padSide, y: padTop + cardSlotH + gapY },
+          { x: padSide + cardSlotW + gapX, y: padTop + cardSlotH + gapY }
+        ];
+
+        for (let i = 0; i < totalPhotosNeeded; i++) {
+          const slot = slots[i];
+          drawSinglePhotoSlot(ctx, i, slot.x, slot.y, cardSlotW, cardSlotH);
+        }
+        const bottomAreaY = padTop + (2 * cardSlotH) + gapY + 50;
+        drawBrandAndCaptions(ctx, canvasW, bottomAreaY);
+
+      } else if (selectedLayout === 'polaroid1') {
+        const padTop = 60;
+        const padSide = 60;
+        const cardSlotW = canvasW - (padSide * 2); 
+        const cardSlotH = 750;
+
+        drawSinglePhotoSlot(ctx, 0, padSide, padTop, cardSlotW, cardSlotH);
+        
+        const bottomAreaY = padTop + cardSlotH + 60;
+        drawBrandAndCaptions(ctx, canvasW, bottomAreaY);
+      }
+
+      // --- Render Applied Stickers ---
+      stickers.forEach(stk => {
+        const posX = stk.xRatio * canvasW;
+        const posY = stk.yRatio * canvasH;
+
+        ctx.save();
+        ctx.font = `${stk.size}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stk.emoji, posX, posY);
+        ctx.restore();
+      });
+    }
+
+    // Helper: Slot Painter with cover layout centering
+    function drawSinglePhotoSlot(ctx, index, x, y, w, h) {
+      if (capturedFrames[index]) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+
+        applyCanvasFilters(ctx);
+
+        const img = capturedFrames[index];
+        const imgRatio = img.width / img.height;
+        const slotRatio = w / h;
+        
+        let drawW, drawH, drawX, drawY;
+
+        if (imgRatio > slotRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+          drawX = x - (drawW - w) / 2;
+          drawY = y;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+          drawX = x;
+          drawY = y - (drawH - h) / 2;
+        }
+
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#E4E4E7';
+        ctx.fillRect(x, y, w, h);
+      }
+    }
+
+    // Helper: Standardized labels and custom brand painting
+    function drawBrandAndCaptions(ctx, canvasW, bottomAreaY) {
+      let textColor = '#111827';
+      let subTextColor = '#6B7280';
+
+      if (activeFrameColor === 'white') {
+        textColor = '#111827';
+        subTextColor = '#6B7280';
+      } else if (activeFrameColor === 'black') {
+        textColor = '#FFFFFF';
+        subTextColor = '#9CA3AF';
+      } else if (activeFrameColor === 'pink') {
+        textColor = '#DB2777';
+        subTextColor = '#F472B6';
+      } else if (activeFrameColor === 'mint') {
+        textColor = '#0F766E';
+        subTextColor = '#14B8A6';
+      } else if (activeFrameColor === 'retro') {
+        textColor = '#EEF2F6';
+        subTextColor = '#C7D2FE';
+      } else if (activeFrameColor === 'darkGray') {
+        textColor = '#F4F4F5';
+        subTextColor = '#A1A1AA';
+      }
+
+      // Brand Logo Text
+      ctx.save();
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.font = 'normal 48px Shrikhand, cursive';
+      ctx.fillText("B-SIDE", canvasW / 2, bottomAreaY + 40);
+      ctx.restore();
+
+      // Custom Subtitle Caption Box
+      const captionText = document.getElementById('customText').value;
+      ctx.save();
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 26px Arial, sans-serif';
+      ctx.fillText(captionText, canvasW / 2, bottomAreaY + 110);
+      ctx.restore();
+
+      // Date Label text
+      const dateText = document.getElementById('customDate').value;
+      ctx.save();
+      ctx.fillStyle = subTextColor;
+      ctx.textAlign = 'center';
+      ctx.font = 'normal 20px monospace, Arial';
+      ctx.fillText(dateText, canvasW / 2, bottomAreaY + 160);
+      ctx.restore();
+    }
+
+    function applyCanvasFilters(ctx) {
+      switch (activeFilter) {
+        case 'grayscale':
+          ctx.filter = 'grayscale(100%) contrast(1.1)';
+          break;
+        case 'sepia':
+          ctx.filter = 'sepia(85%) contrast(0.95) brightness(1.05)';
+          break;
+        case 'warm':
+          ctx.filter = 'saturate(1.2) sepia(12%) hue-rotate(-5deg)';
+          break;
+        case 'cool':
+          ctx.filter = 'saturate(0.9) hue-rotate(15deg) contrast(1.05)';
+          break;
+        case 'bright':
+          ctx.filter = 'brightness(1.15) contrast(1.05) saturate(1.1)';
+          break;
+        case 'none':
+        default:
+          ctx.filter = 'none';
+          break;
+      }
+    }
+
+    function generateFinalImage() {
+      stopCamera();
+      
+      // 최신 프레임과 데코 상태로 캔버스 리드로잉 강제 가동 (기존 잔여 QR 완전 소거)
+      updateCanvas();
+
+      const canvas = document.getElementById('photoCanvas');
+      const outputImg = document.getElementById('finalImg');
+
+      const finalDataUrl = canvas.toDataURL('image/png');
+      outputImg.src = finalDataUrl;
+
+      cloudPhotoUrl = null;
+      cloudVideoUrl = null;
+      
+      const photoQr = document.getElementById('photoQrImage');
+      const videoQr = document.getElementById('videoQrImage');
+      const videoQrContainer = document.getElementById('videoQrContainer');
+      const qrDividerLine = document.getElementById('qrDividerLine');
+      
+      if (photoQr) photoQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://4cut4u.netlify.app`;
+      if (videoQr) videoQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://4cut4u.netlify.app`;
+      if (videoQrContainer) videoQrContainer.classList.remove('hidden');
+      if (qrDividerLine) qrDividerLine.classList.remove('hidden');
+      
+      document.getElementById('qrLabelDesc').textContent = "아래 1클릭 업로드 시 고화질로 스마트폰에 다운로드할 수 있는 개별 QR 코드가 생성됩니다!";
+      document.getElementById('uploadStatusBox').classList.add('hidden');
+
+      showStep('stepResult');
+    }
+
+    // --- Direct Native Downloads with Auto Mobile Fallback ---
+    function downloadOutput() {
+      const canvas = document.getElementById('photoCanvas');
+      const finalDataUrl = canvas.toDataURL('image/png');
+      
+      try {
+        const link = document.createElement('a');
+        link.download = `bside-4cut-${Date.now()}.png`;
+        link.href = finalDataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        console.warn("Direct download block fallback triggered", err);
+        // 모바일/인앱 브라우저를 위한 새 탭 열기 폴백 실행
+        const newWindow = window.open();
+        if (newWindow) {
+          newWindow.document.write(`<img src="${finalDataUrl}" style="max-width:100%;" /><p style="text-align:center;font-family:sans-serif;color:#333;">이미지를 길게 눌러 사진첩에 저장하세요.</p>`);
+        } else {
+          showInfoModal("다운로드 안내", "팝업 차단이 감지되었습니다. 이미지를 새 창으로 열 수 없으니, 화면 상의 완성된 이미지를 길게 눌러 저장해 주시기 바랍니다.");
+        }
+      }
+    }
+
+    function downloadVideoOutput() {
+      if (!finalVideoUrl) {
+        showInfoModal("알림", "비디오 컴파일이 진행 중이거나 실패했습니다. 잠시만 기다려 주세요.");
+        return;
+      }
+      
+      try {
+        const ext = finalVideoBlob.type.includes('mp4') ? 'mp4' : 'webm';
+        const link = document.createElement('a');
+        link.download = `bside-bts-${Date.now()}.${ext}`;
+        link.href = finalVideoUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        console.warn("Video direct download failed. Fallback to open window.", err);
+        // iOS Safari 및 인앱 브라우저 대응 비디오 새 탭 오픈 폴백
+        const newWindow = window.open(finalVideoUrl, '_blank');
+        if (!newWindow) {
+          showInfoModal("다운로드 안내", "차단된 팝업을 허용해 주시거나 아래 클라우드 1클릭 전송 후 QR코드로 스마트폰에 비디오를 받아보세요!");
+        }
+      }
+    }
+
+    // --- Firebase Cloud Upload Service (Replaces unsafe anonymous APIs) ---
+    async function uploadToCloud() {
+      updateUploadUI('loading', '클라우드 전송 중...');
+
+      // Firebase가 정상적으로 초기화되었는지 확인
+      if (typeof firebase === 'undefined' || !firebase.apps.length || firebaseConfig.apiKey === "YOUR_API_KEY") {
+        updateUploadUI('error', 'Firebase 설정이 필요합니다. index.html 소스 코드 상단의 firebaseConfig 변수에 실제 Firebase 프로젝트 설정 값을 입력해 주세요.');
+        return;
+      }
+      
+      try {
+        const canvas = document.getElementById('photoCanvas');
+        const photoBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!photoBlob) throw new Error("사진 데이터 추출 오류");
+
+        const storage = firebase.storage();
+        const timestamp = Date.now();
+
+        // 1단계: 사진 업로드 실행
+        updateUploadUI('loading', '사진 클라우드 전송 중...');
+        const photoRef = storage.ref().child(`uploads/photos/bside_4cut_${timestamp}.png`);
+        const photoSnapshot = await photoRef.put(photoBlob, { contentType: 'image/png' });
+        cloudPhotoUrl = await photoSnapshot.ref.getDownloadURL();
+
+        // 2단계: 비디오(BTS) 업로드 실행 (존재할 경우)
+        if (finalVideoBlob) {
+          updateUploadUI('loading', '동영상(4배속 BTS) 클라우드 전송 중...');
+          const ext = finalVideoBlob.type.includes('mp4') ? 'mp4' : 'webm';
+          const mimeType = finalVideoBlob.type || (ext === 'mp4' ? 'video/mp4' : 'video/webm');
+          const videoRef = storage.ref().child(`uploads/videos/bside_bts_${timestamp}.${ext}`);
+          const videoSnapshot = await videoRef.put(finalVideoBlob, { contentType: mimeType });
+          cloudVideoUrl = await videoSnapshot.ref.getDownloadURL();
+        }
+
+        // [더블 QR 코드 캔버스 우측 하단 삽입 로직]
+        const ctx = canvas.getContext('2d');
+        const qrSize = Math.round(canvas.width * 0.11);
+        const padding = Math.round(canvas.width * 0.03);
+        const gap = Math.round(canvas.width * 0.02);
+        
+        const loadImages = [];
+
+        // 사진 QR 로드
+        let photoQrImg = null;
+        if (cloudPhotoUrl) {
+          photoQrImg = new Image();
+          photoQrImg.crossOrigin = "anonymous";
+          photoQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=1&data=${encodeURIComponent(cloudPhotoUrl)}`;
+          loadImages.push(new Promise(resolve => {
+            photoQrImg.onload = () => resolve(true);
+            photoQrImg.onerror = () => resolve(false);
+          }));
+        }
+
+        // 비디오 QR 로드
+        let videoQrImg = null;
+        if (cloudVideoUrl) {
+          videoQrImg = new Image();
+          videoQrImg.crossOrigin = "anonymous";
+          videoQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=1&data=${encodeURIComponent(cloudVideoUrl)}`;
+          loadImages.push(new Promise(resolve => {
+            videoQrImg.onload = () => resolve(true);
+            videoQrImg.onerror = () => resolve(false);
+          }));
+        }
+
+        if (loadImages.length > 0) {
+          await Promise.all(loadImages);
+          
+          ctx.save();
+          // 두 개 QR 모두 렌더링 (사진 + 영상)
+          if (photoQrImg && videoQrImg) {
+            const videoQrX = canvas.width - qrSize - padding; // 우측 끝 배치
+            const photoQrX = padding; // 좌측 끝 배치 (스캔 간섭 완전 격리)
+            const qrY = canvas.height - qrSize - padding;
+            
+            // 1. 사진 QR 배경 & 텍스트 & 그리기
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(photoQrX - 2, qrY - 14, qrSize + 4, qrSize + 16);
+            ctx.fillStyle = '#1e1b4b';
+            ctx.font = 'bold 8px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PHOTO', photoQrX + qrSize / 2, qrY - 4);
+            ctx.drawImage(photoQrImg, photoQrX, qrY, qrSize, qrSize);
+            
+            // 2. 비디오 QR 배경 & 텍스트 & 그리기
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(videoQrX - 2, qrY - 14, qrSize + 4, qrSize + 16);
+            ctx.fillStyle = '#1e1b4b';
+            ctx.font = 'bold 8px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('VIDEO', videoQrX + qrSize / 2, qrY - 4);
+            ctx.drawImage(videoQrImg, videoQrX, qrY, qrSize, qrSize);
+          } 
+          // 사진 QR 1개만 렌더링 (영상 없을 때)
+          else if (photoQrImg) {
+            const qrX = canvas.width - qrSize - padding;
+            const qrY = canvas.height - qrSize - padding;
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(qrX - 2, qrY - 14, qrSize + 4, qrSize + 16);
+            ctx.fillStyle = '#1e1b4b';
+            ctx.font = 'bold 8px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PHOTO', qrX + qrSize / 2, qrY - 4);
+            ctx.drawImage(photoQrImg, qrX, qrY, qrSize, qrSize);
+          }
+          ctx.restore();
+
+          // finalImg 이미지 요소 새로고침 (애니메이션 프레임으로 리페인트 보증)
+          requestAnimationFrame(() => {
+            const outputImg = document.getElementById('finalImg');
+            if (outputImg) {
+              outputImg.src = canvas.toDataURL('image/png');
+            }
+          });
+        }
+
+        // 화면상 두 QR 이미지 태그 소스 동시 연동
+        if (cloudPhotoUrl) {
+          document.getElementById('photoQrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(cloudPhotoUrl)}`;
+        }
+        
+        const videoQrContainer = document.getElementById('videoQrContainer');
+        const qrDividerLine = document.getElementById('qrDividerLine');
+        if (cloudVideoUrl) {
+          if (videoQrContainer) videoQrContainer.classList.remove('hidden');
+          if (qrDividerLine) qrDividerLine.classList.remove('hidden');
+          document.getElementById('videoQrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(cloudVideoUrl)}`;
+        } else {
+          if (videoQrContainer) videoQrContainer.classList.add('hidden');
+          if (qrDividerLine) qrDividerLine.classList.add('hidden');
+        }
+
+        updateUploadUI('success', '업로드 완료! 사진과 비디오가 Firebase에 안전하게 임시 보관됩니다.');
+      } catch (err) {
+        console.error(err);
+        updateUploadUI('error', `전송 실패: ${err.message}`);
+      }
+    }
+
+    // switchQRTab is removed since both QRs are shown simultaneously.
+
+    function updateUploadUI(status, message) {
+      const statusBox = document.getElementById('uploadStatusBox');
+      const uploadBtn = document.getElementById('btnAnonymousUpload');
+      statusBox.classList.remove('hidden', 'bg-zinc-800', 'bg-red-950', 'text-red-400', 'bg-emerald-950', 'text-emerald-400', 'text-zinc-300');
+
+      const photoOverlay = document.getElementById('photoQrLoadingOverlay');
+      const videoOverlay = document.getElementById('videoQrLoadingOverlay');
+
+      if (status === 'loading') {
+        statusBox.classList.add('bg-zinc-850', 'text-zinc-300');
+        statusBox.innerHTML = `🌀 ${message}`;
+        statusBox.classList.remove('hidden');
+        uploadBtn.disabled = true;
+        if (photoOverlay) photoOverlay.classList.remove('hidden');
+        if (videoOverlay) videoOverlay.classList.remove('hidden');
+      } else if (status === 'error') {
+        statusBox.classList.add('bg-red-950/80', 'text-red-400', 'border', 'border-red-900/50');
+        statusBox.innerHTML = `❌ ${message}`;
+        statusBox.classList.remove('hidden');
+        uploadBtn.disabled = false;
+        if (photoOverlay) photoOverlay.classList.add('hidden');
+        if (videoOverlay) videoOverlay.classList.add('hidden');
+      } else if (status === 'success') {
+        statusBox.classList.add('bg-emerald-950/80', 'text-emerald-400', 'border', 'border-emerald-950/50');
+        statusBox.innerHTML = `✅ ${message}`;
+        statusBox.classList.remove('hidden');
+        uploadBtn.disabled = false;
+        if (photoOverlay) photoOverlay.classList.add('hidden');
+        if (videoOverlay) videoOverlay.classList.add('hidden');
+      }
+    }
+
+    function resetBooth() {
+      photos = [];
+      capturedFrames = [];
+      stickers = [];
+      selectedStickerIcon = null;
+      activeFilter = 'none';
+      activeFrameColor = 'white';
+      finalVideoBlob = null;
+      finalVideoUrl = null;
+      cloudPhotoUrl = null;
+      cloudVideoUrl = null;
+      
+      const btns = document.querySelectorAll('.sticker-btn');
+      btns.forEach(btn => btn.classList.remove('bg-indigo-600', 'ring-2', 'ring-indigo-400'));
+
+      showStep('stepHome');
+      selectLayoutMode(selectedLayout); 
+    }
+
+    window.onload = function() {
+      selectLayoutMode('vertical4');
+      showStep('stepHome');
+    };
+  </script>
+</body>
+</html>
