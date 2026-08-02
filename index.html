@@ -95,6 +95,21 @@
     </div>
   </div>
 
+  <!-- Admin Password Modal (Cloud Upload & QR Gate) -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100] px-4">
+    <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl max-w-sm w-full text-center">
+      <div class="text-4xl mb-3">🔐</div>
+      <h3 class="text-lg font-bold text-white mb-2">관리자 인증</h3>
+      <p class="text-xs text-zinc-400 mb-4 leading-relaxed">클라우드 업로드와 QR 생성·다운로드는<br><strong class="text-indigo-400">관리자 전용 기능</strong>입니다. 비밀번호를 입력해 주세요.</p>
+      <input type="password" id="adminPasswordInput" inputmode="numeric" autocomplete="off" maxlength="20" onkeydown="if(event.key==='Enter') confirmAdminPassword()" class="w-full bg-[#06070a] border border-zinc-800 px-3.5 py-2.5 rounded-xl text-sm text-zinc-200 text-center tracking-[0.3em] focus:outline-none focus:border-indigo-500" placeholder="••••">
+      <p id="adminPasswordError" class="hidden text-[11px] text-red-400 mt-2">비밀번호가 올바르지 않습니다. 다시 입력해 주세요.</p>
+      <div class="flex gap-2 mt-4">
+        <button onclick="closeAdminModal()" class="flex-1 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold rounded-xl text-xs transition">취소</button>
+        <button onclick="confirmAdminPassword()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs transition">확인</button>
+      </div>
+    </div>
+  </div>
+
   <main class="flex-grow flex items-center justify-center py-8 px-4">
     <div class="max-w-5xl w-full">
 
@@ -108,7 +123,7 @@
           네컷 사진과 촬영 영상(BTS)을<br>동시에 담는 리얼 포토부스
         </h2>
         <p class="text-zinc-400 md:text-lg max-w-xl mb-10 leading-relaxed">
-          로그인이 필요 없는 <strong>1클릭 간편 업로드</strong>로 소중한 네컷 사진과 움직이는 생생한 촬영 스케치 영상을 스마트폰에 바로 담아보세요! <span class="text-indigo-400 font-semibold">(24시간 후 자동 파기)</span>
+          완성된 네컷 사진과 촬영 스케치 영상은 즉시 저장 버튼으로 소장할 수 있어요! 스마트폰 전송용 <strong>클라우드 업로드 & QR 생성은 관리자 인증 후</strong> 이용할 수 있습니다. <span class="text-indigo-400 font-semibold">(24시간 후 자동 파기)</span>
         </p>
 
         <!-- Dynamic Layout Selector Card Group -->
@@ -340,7 +355,7 @@
         <h2 class="text-3xl font-black text-white mb-2 text-center">인생네컷과 비디오가 완성되었습니다!</h2>
         <p class="text-zinc-400 text-sm mb-8 text-center max-w-2xl leading-relaxed">
           완성된 작품은 하단 버튼을 눌러 기기에 즉시 직접 소장(다운로드)할 수 있습니다.<br>
-          스마트폰 전송을 위한 <strong>클라우드 연동 및 QR 코드는 희망하시는 경우에만 선택적으로 전송</strong>해 주시면 됩니다.
+          스마트폰 전송을 위한 <strong>클라우드 연동 및 QR 코드 생성은 관리자 전용 기능</strong>이므로, 필요하신 경우 관리자(운영자)에게 요청해 주세요.
         </p>
 
         <!-- Final high resolution output display wrapper -->
@@ -397,14 +412,14 @@
               </div>
 
               <p id="qrLabelDesc" class="text-[10px] text-zinc-400 mt-4 leading-relaxed">
-                아래 1클릭 업로드 시 고화질로 스마트폰에 다운로드할 수 있는 개별 QR 코드가 생성됩니다!
+                관리자 인증 후 업로드하면 고화질로 스마트폰에 다운로드할 수 있는 개별 QR 코드가 생성됩니다! (관리자 전용)
               </p>
             </div>
 
             <!-- Auto-delete cloud upload notice -->
             <div class="bg-[#0f111a] border border-zinc-850 p-4 rounded-xl flex flex-col gap-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-zinc-400">☁️ 클라우드 백업 (선택 사항)</span>
+                <span class="text-xs font-bold text-zinc-400">☁️ 클라우드 백업 (관리자 전용)</span>
                 <span class="text-[10px] bg-red-900/30 text-red-400 px-2 py-0.5 rounded-full font-bold">24시간 후 자동 파기</span>
               </div>
               
@@ -418,8 +433,8 @@
 
               <div id="uploadStatusBox" class="hidden text-center py-2 rounded-lg text-xs font-semibold"></div>
               
-              <button id="btnAnonymousUpload" onclick="uploadToCloud()" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
-                ☁️ 1클릭 클라우드 업로드 & QR 활성화
+              <button id="btnAnonymousUpload" onclick="openAdminModal()" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
+                🔐 클라우드 업로드 & QR 활성화 (관리자 전용)
               </button>
             </div>
 
@@ -1328,7 +1343,7 @@
       if (videoQrContainer) videoQrContainer.classList.remove('hidden');
       if (qrDividerLine) qrDividerLine.classList.remove('hidden');
       
-      document.getElementById('qrLabelDesc').textContent = "아래 1클릭 업로드 시 고화질로 스마트폰에 다운로드할 수 있는 개별 QR 코드가 생성됩니다!";
+      document.getElementById('qrLabelDesc').textContent = "관리자 인증 후 업로드하면 고화질로 스마트폰에 다운로드할 수 있는 개별 QR 코드가 생성됩니다! (관리자 전용)";
       document.getElementById('uploadStatusBox').classList.add('hidden');
 
       showStep('stepResult');
@@ -1379,6 +1394,52 @@
         if (!newWindow) {
           showInfoModal("다운로드 안내", "차단된 팝업을 허용해 주시거나 아래 클라우드 1클릭 전송 후 QR코드로 스마트폰에 비디오를 받아보세요!");
         }
+      }
+    }
+
+    // --- Admin Gate: 클라우드 업로드 & QR 생성은 관리자 인증 후에만 실행 ---
+    // 비밀번호 원문은 소스에 노출하지 않고 SHA-256 해시로만 비교
+    const ADMIN_PASSWORD_SHA256 = '47c5fbf51c636da0b48309ad799e2e4d0443b9c25b055c6b762d6b6f6d95fc52';
+
+    function openAdminModal() {
+      const input = document.getElementById('adminPasswordInput');
+      input.value = '';
+      document.getElementById('adminPasswordError').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function confirmAdminPassword() {
+      const input = document.getElementById('adminPasswordInput');
+      const entered = input.value.trim();
+
+      let isValid = false;
+      try {
+        isValid = (await sha256Hex(entered)) === ADMIN_PASSWORD_SHA256;
+      } catch (err) {
+        // crypto.subtle는 HTTPS(보안 컨텍스트) 전용 — 이 앱 자체가 HTTPS에서만 동작하므로 사실상 도달하지 않음
+        console.error("Password hash check failed", err);
+        showInfoModal("인증 오류", "보안 인증 모듈을 사용할 수 없는 환경입니다. HTTPS 주소(https://4cut4u.netlify.app)로 접속해 주세요.");
+        return;
+      }
+
+      if (isValid) {
+        closeAdminModal();
+        uploadToCloud();
+      } else {
+        input.value = '';
+        input.focus();
+        document.getElementById('adminPasswordError').classList.remove('hidden');
       }
     }
 
