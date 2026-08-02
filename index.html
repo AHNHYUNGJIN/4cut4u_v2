@@ -26,15 +26,26 @@
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts - Pretendard & Shrikhand -->
+  <!-- Google Fonts - Pretendard & 손글씨 폰트(개구체, 나눔손글씨 펜, 고운돋움) -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@300;400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Pretendard', sans-serif;
+      font-family: 'Gowun Dodum', 'Pretendard', sans-serif;
+      background-color: #FBF6EF;
+      background-image:
+        radial-gradient(600px 400px at 8% 6%, rgba(249, 214, 224, 0.45), transparent 70%),
+        radial-gradient(700px 480px at 92% 12%, rgba(214, 204, 240, 0.40), transparent 70%),
+        radial-gradient(640px 420px at 18% 92%, rgba(206, 232, 222, 0.40), transparent 70%),
+        radial-gradient(560px 400px at 88% 88%, rgba(253, 234, 208, 0.45), transparent 70%);
+      background-attachment: fixed;
+    }
+    h1, h2, h3, h4, h5, button {
+      font-family: 'Gaegu', 'Gowun Dodum', sans-serif;
     }
     .font-brand {
-      font-family: 'Shrikhand', cursive;
+      font-family: 'Nanum Pen Script', cursive;
     }
     .mirror-view {
       transform: scaleX(-1);
@@ -52,17 +63,17 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
 </head>
-<body class="bg-[#08090d] text-zinc-100 min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-indigo-600 selection:text-white">
+<body class="text-[#6B5647] min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-[#F5C3D1] selection:text-[#6B4A55]">
 
-  <header class="border-b border-zinc-900 bg-[#08090d]/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
+  <header class="border-b border-[#F0E3D5] bg-[#FBF6EF]/85 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
     <div class="max-w-4xl mx-auto flex justify-between items-center">
       <div class="flex items-center gap-2 cursor-pointer" onclick="location.reload()">
         <span class="text-2xl">📸</span>
-        <h1 class="text-xl font-black tracking-tight text-white flex items-center gap-1.5">
-          B-<span class="text-indigo-500 font-brand font-normal text-2xl tracking-normal">side</span>
+        <h1 class="text-xl font-black tracking-tight text-[#6B5647] flex items-center gap-1.5">
+          B-<span class="text-[#D98BA3] font-brand font-normal text-3xl tracking-normal">side</span>
         </h1>
       </div>
-      <span class="text-xs bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 px-3 py-1 rounded-full font-semibold">
+      <span class="text-xs bg-[#F9E3EA] text-[#C97F97] border border-[#F2CBD8] px-3 py-1 rounded-full font-semibold">
         📸 4-CUT + 🎥 VIDEO (BTS)
       </span>
     </div>
@@ -72,40 +83,40 @@
   <div id="flashOverlay" class="fixed inset-0 bg-white z-50 pointer-events-none opacity-0 transition-opacity"></div>
 
   <!-- Custom Error Modal -->
-  <div id="errorModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100] px-4">
-    <div class="bg-zinc-900 border border-zinc-850 p-6 rounded-2xl max-w-sm w-full text-center">
+  <div id="errorModal" class="hidden fixed inset-0 bg-[#5C4A3E]/45 backdrop-blur-sm flex items-center justify-center z-[100] px-4">
+    <div class="bg-[#FFFDF8] border border-[#F0E3D5] p-6 rounded-2xl max-w-sm w-full text-center">
       <div class="text-4xl mb-3">⚠️</div>
-      <h3 class="text-lg font-bold text-white mb-2">카메라 에러</h3>
-      <p id="errorText" class="text-sm text-zinc-400 mb-6">웹캠 장치 권한이 거부되었거나 연결되지 않았습니다.</p>
-      <button onclick="closeErrorModal()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl transition">
+      <h3 class="text-lg font-bold text-[#6B5647] mb-2">카메라 에러</h3>
+      <p id="errorText" class="text-sm text-[#A08D7E] mb-6">웹캠 장치 권한이 거부되었거나 연결되지 않았습니다.</p>
+      <button onclick="closeErrorModal()" class="w-full py-2.5 bg-[#F4B8C6] hover:bg-[#F0A6B8] text-[#6D4552] font-bold rounded-xl transition">
         확인
       </button>
     </div>
   </div>
 
   <!-- Custom Info Toast/Notification Modal (No Alert) -->
-  <div id="infoModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100] px-4">
-    <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl max-w-sm w-full text-center">
+  <div id="infoModal" class="hidden fixed inset-0 bg-[#5C4A3E]/45 backdrop-blur-sm flex items-center justify-center z-[100] px-4">
+    <div class="bg-[#FFFDF8] border border-[#F0E3D5] p-6 rounded-2xl max-w-sm w-full text-center">
       <div class="text-4xl mb-3">💡</div>
-      <h3 id="infoModalTitle" class="text-base font-bold text-white mb-2">알림</h3>
-      <p id="infoModalText" class="text-xs text-zinc-400 mb-5 leading-relaxed"></p>
-      <button onclick="closeInfoModal()" class="w-full py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold rounded-xl text-xs transition">
+      <h3 id="infoModalTitle" class="text-base font-bold text-[#6B5647] mb-2">알림</h3>
+      <p id="infoModalText" class="text-xs text-[#A08D7E] mb-5 leading-relaxed"></p>
+      <button onclick="closeInfoModal()" class="w-full py-2 bg-[#EFE4D7] hover:bg-[#E9DBC9] text-[#7A6455] font-bold rounded-xl text-xs transition">
         닫기
       </button>
     </div>
   </div>
 
   <!-- Admin Password Modal (Cloud Upload & QR Gate) -->
-  <div id="adminModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100] px-4">
-    <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl max-w-sm w-full text-center">
+  <div id="adminModal" class="hidden fixed inset-0 bg-[#5C4A3E]/45 backdrop-blur-sm flex items-center justify-center z-[100] px-4">
+    <div class="bg-[#FFFDF8] border border-[#F0E3D5] p-6 rounded-2xl max-w-sm w-full text-center">
       <div class="text-4xl mb-3">🔐</div>
-      <h3 class="text-lg font-bold text-white mb-2">관리자 인증</h3>
-      <p class="text-xs text-zinc-400 mb-4 leading-relaxed">클라우드 업로드와 QR 생성·다운로드는<br><strong class="text-indigo-400">관리자 전용 기능</strong>입니다. 비밀번호를 입력해 주세요.</p>
-      <input type="password" id="adminPasswordInput" inputmode="numeric" autocomplete="off" maxlength="20" onkeydown="if(event.key==='Enter') confirmAdminPassword()" class="w-full bg-[#06070a] border border-zinc-800 px-3.5 py-2.5 rounded-xl text-sm text-zinc-200 text-center tracking-[0.3em] focus:outline-none focus:border-indigo-500" placeholder="••••">
-      <p id="adminPasswordError" class="hidden text-[11px] text-red-400 mt-2">비밀번호가 올바르지 않습니다. 다시 입력해 주세요.</p>
+      <h3 class="text-lg font-bold text-[#6B5647] mb-2">관리자 인증</h3>
+      <p class="text-xs text-[#A08D7E] mb-4 leading-relaxed">클라우드 업로드와 QR 생성·다운로드는<br><strong class="text-[#C97F97]">관리자 전용 기능</strong>입니다. 비밀번호를 입력해 주세요.</p>
+      <input type="password" id="adminPasswordInput" inputmode="numeric" autocomplete="off" maxlength="20" onkeydown="if(event.key==='Enter') confirmAdminPassword()" class="w-full bg-[#F8F1E8] border border-[#EADBCB] px-3.5 py-2.5 rounded-xl text-sm text-[#6B5647] text-center tracking-[0.3em] focus:outline-none focus:border-[#E39FB4]" placeholder="••••">
+      <p id="adminPasswordError" class="hidden text-[11px] text-[#C96F6B] mt-2">비밀번호가 올바르지 않습니다. 다시 입력해 주세요.</p>
       <div class="flex gap-2 mt-4">
-        <button onclick="closeAdminModal()" class="flex-1 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold rounded-xl text-xs transition">취소</button>
-        <button onclick="confirmAdminPassword()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs transition">확인</button>
+        <button onclick="closeAdminModal()" class="flex-1 py-2.5 bg-[#EFE4D7] hover:bg-[#E9DBC9] text-[#7A6455] font-bold rounded-xl text-xs transition">취소</button>
+        <button onclick="confirmAdminPassword()" class="flex-1 py-2.5 bg-[#F4B8C6] hover:bg-[#F0A6B8] text-[#6D4552] font-bold rounded-xl text-xs transition">확인</button>
       </div>
     </div>
   </div>
@@ -116,67 +127,67 @@
       <!-- STEP 1: HOME SCREEN -->
       <section id="stepHome" class="flex flex-col items-center text-center py-6">
         <div class="mb-6 relative">
-          <div class="absolute -inset-1 rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 blur opacity-45"></div>
+          <div class="absolute -inset-1 rounded-full bg-gradient-to-r from-[#F7CBD6] to-[#CFC0EE] blur opacity-60"></div>
           <span class="relative text-7xl inline-block animate-bounce duration-1000">🎥</span>
         </div>
-        <h2 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-indigo-400 leading-tight mb-3">
+        <h2 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#8A6F5F] via-[#C08698] to-[#A78BC9] leading-tight mb-3">
           네컷 사진과 촬영 영상(BTS)을<br>동시에 담는 리얼 포토부스
         </h2>
-        <p class="text-zinc-400 md:text-lg max-w-xl mb-10 leading-relaxed">
-          완성된 네컷 사진과 촬영 스케치 영상은 즉시 저장 버튼으로 소장할 수 있어요! 스마트폰 전송용 <strong>클라우드 업로드 & QR 생성은 관리자 인증 후</strong> 이용할 수 있습니다. <span class="text-indigo-400 font-semibold">(24시간 후 자동 파기)</span>
+        <p class="text-[#9A8878] md:text-lg max-w-xl mb-10 leading-relaxed">
+          완성된 네컷 사진과 촬영 스케치 영상은 즉시 저장 버튼으로 소장할 수 있어요! 스마트폰 전송용 <strong class="text-[#C97F97]">클라우드 업로드 & QR 생성은 관리자 인증 후</strong> 이용할 수 있습니다. <span class="text-[#B18BC4] font-semibold">(24시간 후 자동 파기)</span>
         </p>
 
         <!-- Dynamic Layout Selector Card Group -->
         <div class="mb-10 w-full max-w-3xl mx-auto">
-          <h3 class="text-base font-bold text-zinc-300 mb-5 flex items-center justify-center gap-2">
+          <h3 class="text-base font-bold text-[#8C7563] mb-5 flex items-center justify-center gap-2">
             <span>✨</span> 1단계: 마음에 드는 템플릿 레이아웃 선택
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- Card 1: 세로 네컷 -->
-            <div id="layout_vertical4" onclick="selectLayoutMode('vertical4')" class="cursor-pointer bg-[#0f111a] border-2 border-zinc-800 p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-indigo-500/50 group">
-              <div class="w-16 h-36 bg-[#06070a] border border-zinc-800 rounded-lg p-1.5 flex flex-col gap-1 shadow-lg group-hover:scale-105 transition-transform duration-300">
-                <div class="w-full h-6 bg-zinc-800 rounded-sm"></div>
-                <div class="w-full h-6 bg-zinc-700 rounded-sm"></div>
-                <div class="w-full h-6 bg-zinc-800 rounded-sm"></div>
-                <div class="w-full h-6 bg-zinc-700 rounded-sm"></div>
-                <div class="w-full h-2 bg-zinc-850 rounded-sm mt-auto"></div>
+            <div id="layout_vertical4" onclick="selectLayoutMode('vertical4')" class="cursor-pointer bg-white/80 border-2 border-[#F0E3D5] p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-[#E8B7C6] group">
+              <div class="w-16 h-36 bg-[#F8F1E8] border border-[#EADBCB] rounded-lg p-1.5 flex flex-col gap-1 shadow-lg group-hover:scale-105 transition-transform duration-300">
+                <div class="w-full h-6 bg-[#EADFD2] rounded-sm"></div>
+                <div class="w-full h-6 bg-[#E2D4C4] rounded-sm"></div>
+                <div class="w-full h-6 bg-[#EADFD2] rounded-sm"></div>
+                <div class="w-full h-6 bg-[#E2D4C4] rounded-sm"></div>
+                <div class="w-full h-2 bg-[#F0E7DA] rounded-sm mt-auto"></div>
               </div>
               <div class="text-center">
-                <h4 class="font-bold text-sm text-white">클래식 세로 네컷</h4>
-                <p class="text-[11px] text-zinc-500 mt-1">4장 연속 촬영 / 시그니처 형태</p>
+                <h4 class="font-bold text-sm text-[#6B5647]">클래식 세로 네컷</h4>
+                <p class="text-[11px] text-[#B3A191] mt-1">4장 연속 촬영 / 시그니처 형태</p>
               </div>
             </div>
             <!-- Card 2: 2x2 네모 -->
-            <div id="layout_grid2x2" onclick="selectLayoutMode('grid2x2')" class="cursor-pointer bg-[#0f111a] border-2 border-zinc-800 p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-indigo-500/50 group">
-              <div class="w-24 h-28 bg-[#06070a] border border-zinc-800 rounded-lg p-1.5 flex flex-col gap-1.5 shadow-lg group-hover:scale-105 transition-transform duration-300">
+            <div id="layout_grid2x2" onclick="selectLayoutMode('grid2x2')" class="cursor-pointer bg-white/80 border-2 border-[#F0E3D5] p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-[#E8B7C6] group">
+              <div class="w-24 h-28 bg-[#F8F1E8] border border-[#EADBCB] rounded-lg p-1.5 flex flex-col gap-1.5 shadow-lg group-hover:scale-105 transition-transform duration-300">
                 <div class="grid grid-cols-2 gap-1 h-20">
-                  <div class="bg-zinc-800 rounded-sm"></div>
-                  <div class="bg-zinc-700 rounded-sm"></div>
-                  <div class="bg-zinc-850 rounded-sm"></div>
-                  <div class="bg-zinc-800 rounded-sm"></div>
+                  <div class="bg-[#EADFD2] rounded-sm"></div>
+                  <div class="bg-[#E2D4C4] rounded-sm"></div>
+                  <div class="bg-[#F0E7DA] rounded-sm"></div>
+                  <div class="bg-[#EADFD2] rounded-sm"></div>
                 </div>
-                <div class="w-full h-2 bg-zinc-850 rounded-sm mt-auto"></div>
+                <div class="w-full h-2 bg-[#F0E7DA] rounded-sm mt-auto"></div>
               </div>
               <div class="text-center">
-                <h4 class="font-bold text-sm text-white">2x2 분할 네모</h4>
-                <p class="text-[11px] text-zinc-500 mt-1">4장 연속 촬영 / 2x2 바둑판 정렬</p>
+                <h4 class="font-bold text-sm text-[#6B5647]">2x2 분할 네모</h4>
+                <p class="text-[11px] text-[#B3A191] mt-1">4장 연속 촬영 / 2x2 바둑판 정렬</p>
               </div>
             </div>
             <!-- Card 3: 폴라로이드 1컷 -->
-            <div id="layout_polaroid1" onclick="selectLayoutMode('polaroid1')" class="cursor-pointer bg-[#0f111a] border-2 border-zinc-800 p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-indigo-500/50 group">
-              <div class="w-24 h-28 bg-[#06070a] border border-zinc-800 rounded-lg p-1.5 flex flex-col shadow-lg group-hover:scale-105 transition-transform duration-300">
-                <div class="w-full h-20 bg-zinc-800 rounded-sm"></div>
-                <div class="w-full h-3 bg-zinc-850 rounded-sm mt-auto"></div>
+            <div id="layout_polaroid1" onclick="selectLayoutMode('polaroid1')" class="cursor-pointer bg-white/80 border-2 border-[#F0E3D5] p-5 rounded-2xl flex flex-col items-center gap-4 transition-all hover:-translate-y-1 hover:border-[#E8B7C6] group">
+              <div class="w-24 h-28 bg-[#F8F1E8] border border-[#EADBCB] rounded-lg p-1.5 flex flex-col shadow-lg group-hover:scale-105 transition-transform duration-300">
+                <div class="w-full h-20 bg-[#EADFD2] rounded-sm"></div>
+                <div class="w-full h-3 bg-[#F0E7DA] rounded-sm mt-auto"></div>
               </div>
               <div class="text-center">
-                <h4 class="font-bold text-sm text-white">감성 일컷 폴라로이드</h4>
-                <p class="text-[11px] text-zinc-500 mt-1">단 1장 촬영 / 베스트 인생 한 컷</p>
+                <h4 class="font-bold text-sm text-[#6B5647]">감성 일컷 폴라로이드</h4>
+                <p class="text-[11px] text-[#B3A191] mt-1">단 1장 촬영 / 베스트 인생 한 컷</p>
               </div>
             </div>
           </div>
         </div>
 
-        <button onclick="startShootingFlow()" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-lg rounded-2xl shadow-xl shadow-indigo-900/30 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-3">
+        <button onclick="startShootingFlow()" class="px-8 py-4 bg-gradient-to-r from-[#F6BFCC] to-[#CDBCEC] hover:from-[#F3ACBE] hover:to-[#BFA9E6] text-[#6D4A5C] font-extrabold text-xl rounded-2xl shadow-xl shadow-[#EBD3DB] transition transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-3">
           비디오 부스 입장하기 🚀
         </button>
       </section>
@@ -185,7 +196,7 @@
       <section id="stepShooting" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-8">
         <!-- Main Camera viewport (Col-span 3) -->
         <div class="lg:col-span-3 flex flex-col gap-4">
-          <div id="videoContainer" style="aspect-ratio: 680 / 475;" class="relative bg-[#0f111a] rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl flex items-center justify-center transition-all duration-300 max-w-3xl mx-auto w-full">
+          <div id="videoContainer" style="aspect-ratio: 680 / 475;" class="relative bg-[#F3EADF] rounded-3xl overflow-hidden border border-[#EADBCB] shadow-2xl flex items-center justify-center transition-all duration-300 max-w-3xl mx-auto w-full">
             <!-- Cam Live View -->
             <video id="video" autoplay playsinline class="mirror-view w-full h-full object-cover"></video>
             
@@ -195,22 +206,22 @@
             </div>
 
             <!-- Toast-like guide notice -->
-            <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/80 px-4 py-2 rounded-full border border-white/10 backdrop-blur text-xs md:text-sm font-semibold tracking-wide flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+            <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-[#4A3A30]/85 text-[#FFF9F2] px-4 py-2 rounded-full border border-white/20 backdrop-blur text-xs md:text-sm font-semibold tracking-wide flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping"></span>
               <span id="shootingStatusText">촬영이 시작되면 비디오 녹화도 동시에 가동됩니다!</span>
             </div>
           </div>
 
           <!-- Shooting Trigger Button / Progress -->
-          <div class="flex items-center justify-between bg-[#0f111a]/60 border border-zinc-800/80 p-4 rounded-2xl">
+          <div class="flex items-center justify-between bg-white/70 border border-[#F0E3D5] p-4 rounded-2xl">
             <div class="flex items-center gap-4">
-              <span class="text-sm font-semibold text-zinc-400">촬영 진행률</span>
+              <span class="text-sm font-semibold text-[#A08D7E]">촬영 진행률</span>
               <div class="flex gap-2" id="progressDots">
                 <!-- Dynamically Populated by selected layout -->
               </div>
             </div>
             
-            <button id="btnStartCapture" onclick="startCountdownSequence()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-900/20">
+            <button id="btnStartCapture" onclick="startCountdownSequence()" class="px-6 py-3 bg-[#F2AFBF] hover:bg-[#EE9DB1] text-[#6D4552] font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-[#F2D3DB]">
               📸 연속 촬영 & 동영상 녹화 시작
             </button>
           </div>
@@ -218,14 +229,14 @@
 
         <!-- Sidebar: Film strips preview (Col-span 1) -->
         <div class="flex flex-col gap-4">
-          <h3 class="font-bold text-zinc-300 text-sm flex items-center gap-1.5 px-1">
+          <h3 class="font-bold text-[#8C7563] text-sm flex items-center gap-1.5 px-1">
             <span>🎞️</span> 실시간 필름 조각
           </h3>
-          <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 flex flex-col gap-3 min-h-[300px] justify-between shadow-inner">
+          <div class="bg-white/80 border border-[#F0E3D5] rounded-3xl p-4 flex flex-col gap-3 min-h-[300px] justify-between shadow-inner">
             <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5" id="miniPreviews">
               <!-- Previews populated dynamically -->
             </div>
-            <div class="pt-3 border-t border-zinc-800 text-[10px] text-indigo-400 text-center font-semibold">
+            <div class="pt-3 border-t border-[#F0E3D5] text-[10px] text-[#B18BC4] text-center font-semibold">
               🎬 움직이는 동안의 모든 순간이 비디오 파일로 보관됩니다.
             </div>
           </div>
@@ -236,67 +247,67 @@
       <section id="stepDecorate" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
         <!-- Editor Left (Col 5) - Control Panel -->
         <div class="lg:col-span-5 flex flex-col gap-6 order-2 lg:order-1">
-          <div class="bg-[#0f111a] border border-zinc-800/80 rounded-3xl p-6 flex flex-col gap-6">
+          <div class="bg-white/80 border border-[#F0E3D5] rounded-3xl p-6 flex flex-col gap-6">
             
             <!-- Frame Color Option Selector -->
             <div>
-              <h4 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-1.5">
+              <h4 class="text-sm font-bold text-[#8C7563] mb-3 flex items-center gap-1.5">
                 🎨 프레임 스킨 설정
               </h4>
               <div class="grid grid-cols-3 gap-2">
-                <button onclick="setFrameStyle('white')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-white text-zinc-900 font-bold text-xs hover:scale-105 transition shadow">Classic White</button>
-                <button onclick="setFrameStyle('black')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-black text-white font-bold text-xs hover:scale-105 transition shadow">Classic Black</button>
-                <button onclick="setFrameStyle('pink')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-pink-100 text-pink-600 font-bold text-xs hover:scale-105 transition shadow">Pastel Pink</button>
-                <button onclick="setFrameStyle('mint')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-teal-50 text-teal-600 font-bold text-xs hover:scale-105 transition shadow">Soft Mint</button>
-                <button onclick="setFrameStyle('retro')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-indigo-950 text-indigo-300 font-bold text-xs hover:scale-105 transition shadow">Retro Violet</button>
-                <button onclick="setFrameStyle('darkGray')" class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-zinc-800 text-zinc-100 font-bold text-xs hover:scale-105 transition shadow">Deep Dark</button>
+                <button onclick="setFrameStyle('white')" class="py-2.5 px-3 rounded-xl border border-[#E5D6C6] bg-white text-zinc-900 font-bold text-xs hover:scale-105 transition shadow">Classic White</button>
+                <button onclick="setFrameStyle('black')" class="py-2.5 px-3 rounded-xl border border-[#E5D6C6] bg-black text-white font-bold text-xs hover:scale-105 transition shadow">Classic Black</button>
+                <button onclick="setFrameStyle('pink')" class="py-2.5 px-3 rounded-xl border border-[#E5D6C6] bg-pink-100 text-pink-600 font-bold text-xs hover:scale-105 transition shadow">Pastel Pink</button>
+                <button onclick="setFrameStyle('mint')" class="py-2.5 px-3 rounded-xl border border-[#E5D6C6] bg-teal-50 text-teal-600 font-bold text-xs hover:scale-105 transition shadow">Soft Mint</button>
+                <button onclick="setFrameStyle('retro')" class="py-2.5 px-3 rounded-xl border border-[#E5D6C6] bg-indigo-950 text-indigo-300 font-bold text-xs hover:scale-105 transition shadow">Retro Violet</button>
+                <button onclick="setFrameStyle('darkGray')" class="py-2.5 px-3 rounded-xl border border-[#E5D6C6] bg-zinc-800 text-zinc-100 font-bold text-xs hover:scale-105 transition shadow">Deep Dark</button>
               </div>
             </div>
 
             <!-- Custom Filters Options -->
             <div>
-              <h4 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-1.5">
+              <h4 class="text-sm font-bold text-[#8C7563] mb-3 flex items-center gap-1.5">
                 ✨ 감성 필터 적용 (사진전용)
               </h4>
               <div class="grid grid-cols-3 gap-2">
-                <button onclick="applyFilter('none')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">원본 그대로</button>
-                <button onclick="applyFilter('grayscale')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">감성 흑백</button>
-                <button onclick="applyFilter('sepia')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">빈티지 브라운</button>
-                <button onclick="applyFilter('warm')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">따뜻한 봄날</button>
-                <button onclick="applyFilter('cool')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">푸르던 여름</button>
-                <button onclick="applyFilter('bright')" class="py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-200 transition">투명 브라이트</button>
+                <button onclick="applyFilter('none')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">원본 그대로</button>
+                <button onclick="applyFilter('grayscale')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">감성 흑백</button>
+                <button onclick="applyFilter('sepia')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">빈티지 브라운</button>
+                <button onclick="applyFilter('warm')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">따뜻한 봄날</button>
+                <button onclick="applyFilter('cool')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">푸르던 여름</button>
+                <button onclick="applyFilter('bright')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">투명 브라이트</button>
               </div>
             </div>
 
             <!-- Sticker Stamps Selection -->
             <div>
               <div class="flex justify-between items-center mb-2">
-                <h4 class="text-sm font-bold text-zinc-300 flex items-center gap-1.5">
+                <h4 class="text-sm font-bold text-[#8C7563] flex items-center gap-1.5">
                   🧸 스티커 스탬프 꾸미기
                 </h4>
-                <button onclick="clearStickers()" class="text-[10px] text-red-400 hover:underline">스티커 전부 삭제</button>
+                <button onclick="clearStickers()" class="text-[10px] text-[#D98C86] hover:underline">스티커 전부 삭제</button>
               </div>
-              <p class="text-[11px] text-zinc-500 mb-3">스티커 아이콘을 선택하고 오른쪽 사진을 클릭해 원하는 위치에 배치하세요!</p>
-              <div class="flex flex-wrap gap-2.5 p-3 bg-[#06070a]/60 rounded-xl border border-zinc-850">
-                <button onclick="selectSticker('❤️')" id="btnSticker_❤️" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">❤️</button>
-                <button onclick="selectSticker('⭐')" id="btnSticker_⭐" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">⭐</button>
-                <button onclick="selectSticker('🎀')" id="btnSticker_🎀" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">🎀</button>
-                <button onclick="selectSticker('🕶️')" id="btnSticker_🕶️" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">🕶️</button>
-                <button onclick="selectSticker('✨')" id="btnSticker_✨" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">✨</button>
-                <button onclick="selectSticker('👑')" id="btnSticker_👑" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">👑</button>
-                <button onclick="selectSticker('😸')" id="btnSticker_😸" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">😸</button>
-                <button onclick="selectSticker('🍀')" id="btnSticker_🍀" class="sticker-btn text-2xl p-1 bg-zinc-850 rounded-lg hover:bg-indigo-900/30 transition">🍀</button>
+              <p class="text-[11px] text-[#B3A191] mb-3">스티커 아이콘을 선택하고 오른쪽 사진을 클릭해 원하는 위치에 배치하세요!</p>
+              <div class="flex flex-wrap gap-2.5 p-3 bg-[#F8F1E8] rounded-xl border border-[#EFE2D2]">
+                <button onclick="selectSticker('❤️')" id="btnSticker_❤️" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">❤️</button>
+                <button onclick="selectSticker('⭐')" id="btnSticker_⭐" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">⭐</button>
+                <button onclick="selectSticker('🎀')" id="btnSticker_🎀" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">🎀</button>
+                <button onclick="selectSticker('🕶️')" id="btnSticker_🕶️" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">🕶️</button>
+                <button onclick="selectSticker('✨')" id="btnSticker_✨" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">✨</button>
+                <button onclick="selectSticker('👑')" id="btnSticker_👑" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">👑</button>
+                <button onclick="selectSticker('😸')" id="btnSticker_😸" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">😸</button>
+                <button onclick="selectSticker('🍀')" id="btnSticker_🍀" class="sticker-btn text-2xl p-1 bg-white rounded-lg hover:bg-[#F7DEE6] transition">🍀</button>
               </div>
             </div>
 
             <!-- Custom text captions -->
             <div>
-              <h4 class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-1.5">
+              <h4 class="text-sm font-bold text-[#8C7563] mb-3 flex items-center gap-1.5">
                 ✍️ 하단 라벨 텍스트 입력
               </h4>
               <div class="flex flex-col gap-2">
-                <input type="text" id="customText" oninput="updateCanvas()" value="가장 우리다웠던 B-side" class="w-full bg-[#06070a] border border-zinc-850 px-3.5 py-2 rounded-xl text-sm text-zinc-200 focus:outline-none focus:border-indigo-500" placeholder="프레임 하단 문구를 적어주세요.">
-                <input type="text" id="customDate" oninput="updateCanvas()" value="2026.07.13" class="w-full bg-[#06070a] border border-zinc-850 px-3.5 py-2 rounded-xl text-xs text-zinc-400 focus:outline-none focus:border-indigo-500" placeholder="날짜나 부가 문구">
+                <input type="text" id="customText" oninput="updateCanvas()" value="가장 우리다웠던 B-side" class="w-full bg-[#F8F1E8] border border-[#EADBCB] px-3.5 py-2 rounded-xl text-sm text-[#6B5647] focus:outline-none focus:border-[#E39FB4]" placeholder="프레임 하단 문구를 적어주세요.">
+                <input type="text" id="customDate" oninput="updateCanvas()" value="2026.07.13" class="w-full bg-[#F8F1E8] border border-[#EADBCB] px-3.5 py-2 rounded-xl text-xs text-[#A08D7E] focus:outline-none focus:border-[#E39FB4]" placeholder="날짜나 부가 문구">
               </div>
             </div>
 
@@ -304,10 +315,10 @@
 
           <!-- Finalizing Controls -->
           <div class="flex gap-3">
-            <button onclick="resetBooth()" class="flex-1 py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold rounded-xl transition">
+            <button onclick="resetBooth()" class="flex-1 py-3 bg-[#EFE4D7] hover:bg-[#E9DBC9] text-[#7A6455] font-bold rounded-xl transition">
               다시 촬영하기 🔄
             </button>
-            <button onclick="generateFinalImage()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl transition shadow-xl shadow-indigo-900/20">
+            <button onclick="generateFinalImage()" class="flex-1 py-3 bg-gradient-to-r from-[#F6BFCC] to-[#CDBCEC] hover:from-[#F3ACBE] hover:to-[#BFA9E6] text-[#6D4A5C] font-extrabold rounded-xl transition shadow-xl shadow-[#EBD3DB]">
               인화하기 (완성) 🥳
             </button>
           </div>
@@ -317,16 +328,16 @@
         <div class="lg:col-span-7 flex flex-col md:flex-row items-center justify-center gap-6 order-1 lg:order-2">
           
           <div class="flex flex-col items-center">
-            <h3 class="text-xs font-bold text-zinc-500 mb-2 tracking-widest uppercase">PHOTO PREVIEW</h3>
+            <h3 class="text-xs font-bold text-[#B3A191] mb-2 tracking-widest uppercase">PHOTO PREVIEW</h3>
             <!-- Frame Canvas Wrap -->
-            <div class="relative bg-zinc-900/40 p-3 border border-zinc-800 rounded-3xl shadow-2xl">
+            <div class="relative bg-white/70 p-3 border border-[#F0E3D5] rounded-3xl shadow-2xl">
               <!-- Interactivity Container for placing stickers on scaled canvas representation -->
               <div class="relative cursor-crosshair group max-w-[200px]" id="canvasInteractContainer" onclick="handleCanvasStickerPlacement(event)">
                 <!-- Dynamic Canvas -->
-                <canvas id="photoCanvas" width="800" height="2400" class="max-w-full h-auto rounded shadow-lg border border-zinc-800 transition-colors duration-200"></canvas>
+                <canvas id="photoCanvas" width="800" height="2400" class="max-w-full h-auto rounded shadow-lg border border-[#EADBCB] transition-colors duration-200"></canvas>
                 
                 <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none rounded">
-                  <span class="bg-indigo-600 text-white text-[10px] px-2 py-1.5 rounded-full font-bold">탭 후 클릭하여 부착</span>
+                  <span class="bg-[#E8A0B4] text-white text-[10px] px-2 py-1.5 rounded-full font-bold">탭 후 클릭하여 부착</span>
                 </div>
               </div>
             </div>
@@ -334,14 +345,14 @@
 
           <!-- Video BTS Preview -->
           <div class="flex flex-col items-center">
-            <h3 class="text-xs font-bold text-indigo-400 mb-2 tracking-widest uppercase">🎥 BTS VIDEO PREVIEW</h3>
-            <div class="bg-zinc-900/40 p-3 border border-zinc-800 rounded-3xl shadow-2xl max-w-[200px] w-full">
-              <div class="aspect-[2/3] w-full bg-zinc-950 rounded-xl overflow-hidden relative flex items-center justify-center">
+            <h3 class="text-xs font-bold text-[#B18BC4] mb-2 tracking-widest uppercase">🎥 BTS VIDEO PREVIEW</h3>
+            <div class="bg-white/70 p-3 border border-[#F0E3D5] rounded-3xl shadow-2xl max-w-[200px] w-full">
+              <div class="aspect-[2/3] w-full bg-[#F3EADF] rounded-xl overflow-hidden relative flex items-center justify-center">
                 <video id="btsVideoPreview" autoplay loop muted playsinline class="w-full h-full object-cover"></video>
                 <div id="btsCompilingOverlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-[10px] text-zinc-300">
                   <span class="animate-spin text-lg mb-1">🌀</span> BTS 비디오<br>4배속 인화 중...
                 </div>
-                <span class="absolute top-2 right-2 bg-red-600 text-[10px] text-white px-1.5 py-0.5 rounded font-black tracking-wider animate-pulse">REC SUCCESS</span>
+                <span class="absolute top-2 right-2 bg-[#F08A8A] text-[10px] text-white px-1.5 py-0.5 rounded font-black tracking-wider animate-pulse">REC SUCCESS</span>
               </div>
             </div>
           </div>
@@ -352,8 +363,8 @@
       <!-- STEP 4: FINAL RESULTS & SHARINGS -->
       <section id="stepResult" class="hidden flex flex-col items-center justify-center py-4 animate-fadeIn">
         <span class="text-5xl mb-4">🎉</span>
-        <h2 class="text-3xl font-black text-white mb-2 text-center">인생네컷과 비디오가 완성되었습니다!</h2>
-        <p class="text-zinc-400 text-sm mb-8 text-center max-w-2xl leading-relaxed">
+        <h2 class="text-3xl font-black text-[#6B5647] mb-2 text-center">인생네컷과 비디오가 완성되었습니다!</h2>
+        <p class="text-[#9A8878] text-sm mb-8 text-center max-w-2xl leading-relaxed">
           완성된 작품은 하단 버튼을 눌러 기기에 즉시 직접 소장(다운로드)할 수 있습니다.<br>
           스마트폰 전송을 위한 <strong>클라우드 연동 및 QR 코드 생성은 관리자 전용 기능</strong>이므로, 필요하신 경우 관리자(운영자)에게 요청해 주세요.
         </p>
@@ -363,16 +374,16 @@
           
           <!-- Photo display (Col 4) -->
           <div class="md:col-span-4 flex flex-col items-center justify-center gap-2">
-            <h4 class="text-xs font-bold text-zinc-500 uppercase tracking-widest">📸 최종 인화 사진</h4>
-            <div class="bg-[#0f111a] p-3 rounded-3xl border border-zinc-800 shadow-2xl max-w-[190px]">
+            <h4 class="text-xs font-bold text-[#B3A191] uppercase tracking-widest">📸 최종 인화 사진</h4>
+            <div class="bg-white/85 p-3 rounded-3xl border border-[#F0E3D5] shadow-2xl max-w-[190px]">
               <img id="finalImg" src="" alt="인생네컷 최종 결과물" class="rounded w-full shadow-md">
             </div>
           </div>
 
           <!-- Video Display (Col 4) -->
           <div class="md:col-span-4 flex flex-col items-center justify-center gap-2">
-            <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest">🎥 비디오 (BTS)</h4>
-            <div class="bg-[#0f111a] p-3 rounded-3xl border border-zinc-800 shadow-2xl max-w-[190px] w-full aspect-[2/3]">
+            <h4 class="text-xs font-bold text-[#B18BC4] uppercase tracking-widest">🎥 비디오 (BTS)</h4>
+            <div class="bg-white/85 p-3 rounded-3xl border border-[#F0E3D5] shadow-2xl max-w-[190px] w-full aspect-[2/3]">
               <video id="finalVideoPlayer" controls autoplay loop muted playsinline class="rounded-xl w-full h-full object-cover shadow-md"></video>
             </div>
           </div>
@@ -381,13 +392,13 @@
           <div class="md:col-span-4 flex flex-col justify-center gap-4">
             
             <!-- QR Simulation Kiosk Code (Double QR Display - Vertical Stack for zero interference) -->
-            <div class="bg-[#0f111a] border border-zinc-800 p-5 rounded-2xl flex flex-col items-center text-center">
-              <h4 class="text-sm font-black text-white mb-4">📱 QR 코드 스캔 저장</h4>
+            <div class="bg-white/85 border border-[#F0E3D5] p-5 rounded-2xl flex flex-col items-center text-center">
+              <h4 class="text-sm font-black text-[#6B5647] mb-4">📱 QR 코드 스캔 저장</h4>
               
               <div class="flex flex-col gap-5 items-center justify-center w-full relative">
                 <!-- Photo QR (Top) -->
                 <div class="flex flex-col items-center gap-1.5 w-full max-w-[140px]">
-                  <span class="text-[10px] font-extrabold text-zinc-400">📸 사진 QR (위)</span>
+                  <span class="text-[10px] font-extrabold text-[#A08D7E]">📸 사진 QR (위)</span>
                   <div class="bg-white p-2 rounded-lg shadow w-full aspect-square flex items-center justify-center relative overflow-hidden">
                     <img id="photoQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://4cut4u.netlify.app" alt="사진 QR" class="w-full h-full">
                     <div id="photoQrLoadingOverlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-[8px] text-zinc-300">
@@ -397,11 +408,11 @@
                 </div>
 
                 <!-- Divider Line -->
-                <div id="qrDividerLine" class="w-full border-t border-zinc-800/80 my-1"></div>
+                <div id="qrDividerLine" class="w-full border-t border-[#F0E3D5] my-1"></div>
 
                 <!-- Video QR (Bottom) -->
                 <div id="videoQrContainer" class="flex flex-col items-center gap-1.5 w-full max-w-[140px]">
-                  <span class="text-[10px] font-extrabold text-indigo-400">🎥 비디오 QR (아래)</span>
+                  <span class="text-[10px] font-extrabold text-[#B18BC4]">🎥 비디오 QR (아래)</span>
                   <div class="bg-white p-2 rounded-lg shadow w-full aspect-square flex items-center justify-center relative overflow-hidden">
                     <img id="videoQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://4cut4u.netlify.app" alt="비디오 QR" class="w-full h-full">
                     <div id="videoQrLoadingOverlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-[8px] text-zinc-300">
@@ -411,20 +422,20 @@
                 </div>
               </div>
 
-              <p id="qrLabelDesc" class="text-[10px] text-zinc-400 mt-4 leading-relaxed">
+              <p id="qrLabelDesc" class="text-[10px] text-[#A08D7E] mt-4 leading-relaxed">
                 관리자 인증 후 업로드하면 고화질로 스마트폰에 다운로드할 수 있는 개별 QR 코드가 생성됩니다! (관리자 전용)
               </p>
             </div>
 
             <!-- Auto-delete cloud upload notice -->
-            <div class="bg-[#0f111a] border border-zinc-850 p-4 rounded-xl flex flex-col gap-3">
+            <div class="bg-white/85 border border-[#F0E3D5] p-4 rounded-xl flex flex-col gap-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-zinc-400">☁️ 클라우드 백업 (관리자 전용)</span>
-                <span class="text-[10px] bg-red-900/30 text-red-400 px-2 py-0.5 rounded-full font-bold">24시간 후 자동 파기</span>
+                <span class="text-xs font-bold text-[#8C7563]">☁️ 클라우드 백업 (관리자 전용)</span>
+                <span class="text-[10px] bg-[#FDE9E7] text-[#D98C86] px-2 py-0.5 rounded-full font-bold">24시간 후 자동 파기</span>
               </div>
-              
+
               <!-- PC Environment Guard Warning Alert Box -->
-              <div class="bg-amber-950/40 border border-amber-900/50 p-3 rounded-lg text-[10px] text-amber-400 leading-relaxed">
+              <div class="bg-[#FFF4E0] border border-[#F3DFB6] p-3 rounded-lg text-[10px] text-[#B08A4F] leading-relaxed">
                 <p class="font-extrabold flex items-center gap-1 mb-1">
                   <span>📱</span> 모바일 브라우저 전용 권장 안내
                 </p>
@@ -433,20 +444,20 @@
 
               <div id="uploadStatusBox" class="hidden text-center py-2 rounded-lg text-xs font-semibold"></div>
               
-              <button id="btnAnonymousUpload" onclick="openAdminModal()" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
+              <button id="btnAnonymousUpload" onclick="openAdminModal()" class="w-full py-3 bg-gradient-to-r from-[#F6BFCC] to-[#CDBCEC] hover:from-[#F3ACBE] hover:to-[#BFA9E6] text-[#6D4A5C] font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
                 🔐 클라우드 업로드 & QR 활성화 (관리자 전용)
               </button>
             </div>
 
             <!-- Share Buttons & Actions -->
             <div class="flex flex-col gap-2">
-              <button onclick="downloadOutput()" class="w-full py-2.5 bg-zinc-850 hover:bg-zinc-800 border border-zinc-750 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+              <button onclick="downloadOutput()" class="w-full py-2.5 bg-[#F6EDE2] hover:bg-[#F0E3D3] border border-[#EADBCB] text-[#7A6455] text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
                 📥 PC/모바일에 사진 즉시 저장
               </button>
-              <button onclick="downloadVideoOutput()" class="w-full py-2.5 bg-zinc-850 hover:bg-zinc-800 border border-zinc-750 text-indigo-400 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+              <button onclick="downloadVideoOutput()" class="w-full py-2.5 bg-[#F6EDE2] hover:bg-[#F0E3D3] border border-[#EADBCB] text-[#A487C9] text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
                 🎬 PC/모바일에 비디오 즉시 저장
               </button>
-              <button onclick="resetBooth()" class="w-full py-2 bg-[#0f111a] hover:bg-zinc-850 text-zinc-400 text-[11px] font-semibold rounded-xl transition">
+              <button onclick="resetBooth()" class="w-full py-2 bg-transparent hover:bg-[#F3E9DC] text-[#A08D7E] text-[11px] font-semibold rounded-xl transition">
                 새로 찍으러 가기 🔄
               </button>
             </div>
@@ -458,13 +469,13 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-zinc-900 bg-[#06070a]/80 py-6 text-center text-zinc-500 text-xs">
+  <footer class="border-t border-[#F0E3D5] bg-[#F7F0E6]/80 py-6 text-center text-[#B3A191] text-xs">
     <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
       <p>© 2026 B-side. Auto-purged Temporary Storage Connected.</p>
       <div class="flex gap-4">
-        <a href="#" class="hover:text-zinc-300 transition">Terms</a>
-        <a href="#" class="hover:text-zinc-300 transition">Privacy</a>
-        <a href="https://github.com" target="_blank" class="hover:text-zinc-300 transition">GitHub</a>
+        <a href="#" class="hover:text-[#8C7563] transition">Terms</a>
+        <a href="#" class="hover:text-[#8C7563] transition">Privacy</a>
+        <a href="https://github.com" target="_blank" class="hover:text-[#8C7563] transition">GitHub</a>
       </div>
     </div>
   </footer>
@@ -602,21 +613,11 @@
         if (!el) return;
         
         if (m === mode) {
-          el.classList.remove('border-zinc-800');
-          el.classList.remove('bg-[#0f111a]');
-          el.classList.add('border-indigo-500');
-          el.classList.add('bg-indigo-950/30');
-          
-          el.style.borderColor = '#6366f1';
-          el.style.backgroundColor = 'rgba(30, 27, 75, 0.4)';
+          el.style.borderColor = '#E39FB4';
+          el.style.backgroundColor = 'rgba(250, 224, 232, 0.7)';
         } else {
-          el.classList.remove('border-indigo-500');
-          el.classList.remove('bg-indigo-950/30');
-          el.classList.add('border-zinc-800');
-          el.classList.add('bg-[#0f111a]');
-          
-          el.style.borderColor = '#27272a';
-          el.style.backgroundColor = '#0f111a';
+          el.style.borderColor = '#F0E3D5';
+          el.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
         }
       });
     }
@@ -1001,7 +1002,7 @@
 
       for (let i = 0; i < totalPhotosNeeded; i++) {
         const wrap = document.createElement('div');
-        wrap.className = 'aspect-video bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden flex items-center justify-center text-xs relative';
+        wrap.className = 'aspect-video bg-[#F6EDE2] border border-[#EADBCB] rounded-xl overflow-hidden flex items-center justify-center text-xs text-[#B3A191] relative';
         
         if (photos[i]) {
           const img = document.createElement('img');
@@ -1010,7 +1011,7 @@
           wrap.appendChild(img);
           
           const badge = document.createElement('span');
-          badge.className = 'absolute top-1.5 left-1.5 bg-indigo-600 text-white font-extrabold text-[10px] px-1.5 py-0.5 rounded';
+          badge.className = 'absolute top-1.5 left-1.5 bg-[#E8A0B4] text-white font-extrabold text-[10px] px-1.5 py-0.5 rounded';
           badge.textContent = `${i + 1}번째`;
           wrap.appendChild(badge);
         } else {
@@ -1025,9 +1026,9 @@
       for (let i = 0; i < totalPhotosNeeded; i++) {
         const dot = document.createElement('span');
         if (i < photos.length) {
-          dot.className = "w-4 h-4 rounded-full bg-indigo-500 border border-indigo-400 shadow-md shadow-indigo-600/50";
+          dot.className = "w-4 h-4 rounded-full bg-[#EFA5B8] border border-[#E8919F] shadow-md shadow-[#F5D2DB]";
         } else {
-          dot.className = "w-4 h-4 rounded-full bg-zinc-800 border border-zinc-700";
+          dot.className = "w-4 h-4 rounded-full bg-[#EFE4D7] border border-[#E2D2C0]";
         }
         dotsContainer.appendChild(dot);
       }
@@ -1072,7 +1073,7 @@
     // Sticker controls
     function selectSticker(emoji) {
       const btns = document.querySelectorAll('.sticker-btn');
-      btns.forEach(btn => btn.classList.remove('bg-indigo-600', 'ring-2', 'ring-indigo-400'));
+      btns.forEach(btn => btn.classList.remove('bg-[#F5C3D1]', 'ring-2', 'ring-[#E698AF]'));
 
       if (selectedStickerIcon === emoji) {
         selectedStickerIcon = null;
@@ -1080,7 +1081,7 @@
         selectedStickerIcon = emoji;
         const selectedBtn = document.getElementById(`btnSticker_${emoji}`);
         if (selectedBtn) {
-          selectedBtn.classList.add('bg-indigo-600', 'ring-2', 'ring-indigo-400');
+          selectedBtn.classList.add('bg-[#F5C3D1]', 'ring-2', 'ring-[#E698AF]');
         }
       }
     }
@@ -1109,11 +1110,30 @@
       updateCanvas();
     }
 
+    // --- 캔버스 손글씨 폰트 보증 로더 ---
+    // canvas.fillText는 웹폰트(한글 서브셋) 로드를 자동으로 트리거하지 않으므로,
+    // 현재 문구에 필요한 글리프를 명시적으로 로드하고 완료되면 캔버스를 1회 다시 그립니다.
+    function ensureCanvasFonts() {
+      if (!document.fonts || !document.fonts.load) return;
+      const captionEl = document.getElementById('customText');
+      const dateEl = document.getElementById('customDate');
+      const sample = 'B-SIDE ' + (captionEl ? captionEl.value : '') + ' ' + (dateEl ? dateEl.value : '');
+      const ready = document.fonts.check("64px 'Nanum Pen Script'", 'B-SIDE') &&
+                    document.fonts.check('36px Gaegu', sample);
+      if (ready) return;
+      Promise.all([
+        document.fonts.load("64px 'Nanum Pen Script'", 'B-SIDE'),
+        document.fonts.load('36px Gaegu', sample),
+        document.fonts.load('bold 36px Gaegu', sample)
+      ]).then(() => updateCanvas()).catch(() => {});
+    }
+
     // --- Core Canvas Renderer (Dynamic Frame Layout Architect) ---
     function updateCanvas() {
       const canvas = document.getElementById('photoCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
+      ensureCanvasFonts();
 
       let canvasW = 800;
       let canvasH = 2400;
@@ -1271,7 +1291,7 @@
       ctx.save();
       ctx.fillStyle = textColor;
       ctx.textAlign = 'center';
-      ctx.font = 'normal 48px Shrikhand, cursive';
+      ctx.font = "normal 64px 'Nanum Pen Script', cursive";
       ctx.fillText("B-SIDE", canvasW / 2, bottomAreaY + 40);
       ctx.restore();
 
@@ -1280,7 +1300,7 @@
       ctx.save();
       ctx.fillStyle = textColor;
       ctx.textAlign = 'center';
-      ctx.font = 'bold 26px Arial, sans-serif';
+      ctx.font = "bold 36px 'Gaegu', sans-serif";
       ctx.fillText(captionText, canvasW / 2, bottomAreaY + 110);
       ctx.restore();
 
@@ -1289,7 +1309,7 @@
       ctx.save();
       ctx.fillStyle = subTextColor;
       ctx.textAlign = 'center';
-      ctx.font = 'normal 20px monospace, Arial';
+      ctx.font = "normal 26px 'Gaegu', sans-serif";
       ctx.fillText(dateText, canvasW / 2, bottomAreaY + 160);
       ctx.restore();
     }
@@ -1589,27 +1609,27 @@
     function updateUploadUI(status, message) {
       const statusBox = document.getElementById('uploadStatusBox');
       const uploadBtn = document.getElementById('btnAnonymousUpload');
-      statusBox.classList.remove('hidden', 'bg-zinc-800', 'bg-red-950', 'text-red-400', 'bg-emerald-950', 'text-emerald-400', 'text-zinc-300');
+      statusBox.classList.remove('hidden', 'bg-[#F6EDE2]', 'text-[#8C7563]', 'bg-[#FDECEA]', 'text-[#C96F6B]', 'border-[#F3C8C4]', 'bg-[#EAF5EC]', 'text-[#6FA381]', 'border-[#CBE5D2]', 'border');
 
       const photoOverlay = document.getElementById('photoQrLoadingOverlay');
       const videoOverlay = document.getElementById('videoQrLoadingOverlay');
 
       if (status === 'loading') {
-        statusBox.classList.add('bg-zinc-850', 'text-zinc-300');
+        statusBox.classList.add('bg-[#F6EDE2]', 'text-[#8C7563]');
         statusBox.innerHTML = `🌀 ${message}`;
         statusBox.classList.remove('hidden');
         uploadBtn.disabled = true;
         if (photoOverlay) photoOverlay.classList.remove('hidden');
         if (videoOverlay) videoOverlay.classList.remove('hidden');
       } else if (status === 'error') {
-        statusBox.classList.add('bg-red-950/80', 'text-red-400', 'border', 'border-red-900/50');
+        statusBox.classList.add('bg-[#FDECEA]', 'text-[#C96F6B]', 'border', 'border-[#F3C8C4]');
         statusBox.innerHTML = `❌ ${message}`;
         statusBox.classList.remove('hidden');
         uploadBtn.disabled = false;
         if (photoOverlay) photoOverlay.classList.add('hidden');
         if (videoOverlay) videoOverlay.classList.add('hidden');
       } else if (status === 'success') {
-        statusBox.classList.add('bg-emerald-950/80', 'text-emerald-400', 'border', 'border-emerald-950/50');
+        statusBox.classList.add('bg-[#EAF5EC]', 'text-[#6FA381]', 'border', 'border-[#CBE5D2]');
         statusBox.innerHTML = `✅ ${message}`;
         statusBox.classList.remove('hidden');
         uploadBtn.disabled = false;
@@ -1631,7 +1651,7 @@
       cloudVideoUrl = null;
       
       const btns = document.querySelectorAll('.sticker-btn');
-      btns.forEach(btn => btn.classList.remove('bg-indigo-600', 'ring-2', 'ring-indigo-400'));
+      btns.forEach(btn => btn.classList.remove('bg-[#F5C3D1]', 'ring-2', 'ring-[#E698AF]'));
 
       showStep('stepHome');
       selectLayoutMode(selectedLayout); 
