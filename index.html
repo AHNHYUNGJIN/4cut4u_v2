@@ -110,6 +110,12 @@
   <!-- Screen Flash Overlay -->
   <div id="flashOverlay" class="fixed inset-0 bg-white z-50 pointer-events-none opacity-0 transition-opacity"></div>
 
+  <!-- Mobile Floating Live Preview (PiP): 꾸미기 중 메인 미리보기가 화면 밖일 때만 표시 -->
+  <div id="miniLivePreview" onclick="scrollToMainPreview()" class="hidden lg:hidden fixed top-[64px] right-3 z-40 bg-white/90 backdrop-blur border border-[#F0E3D5] rounded-2xl shadow-xl p-1.5 cursor-pointer active:scale-95 transition-transform">
+    <canvas id="miniPreviewCanvas" class="rounded-lg block"></canvas>
+    <p class="text-[9px] text-center text-[#B3A191] font-bold mt-1">실시간 미리보기<br>탭하면 크게 보기</p>
+  </div>
+
   <!-- Custom Error Modal -->
   <div id="errorModal" class="hidden fixed inset-0 bg-[#5C4A3E]/45 backdrop-blur-sm flex items-center justify-center z-[100] px-4">
     <div class="bg-[#FFFDF8] border border-[#F0E3D5] p-6 rounded-2xl max-w-sm w-full text-center">
@@ -718,6 +724,63 @@
       } else if (stepId !== 'stepDecorate' && stepId !== 'stepResult') {
         stopCamera();
       }
+
+      updateMiniPreviewVisibility();
+    }
+
+    // --- Mobile Floating Live Preview (PiP) ---
+    // 폰에서는 보정 슬라이더로 스크롤하면 사진이 화면 밖으로 나가므로,
+    // 메인 미리보기가 안 보이는 동안 우측 상단에 실시간 축소판을 띄운다. (lg 이상은 CSS로 항상 숨김)
+    function isMainPreviewVisible() {
+      const target = document.getElementById('canvasInteractContainer');
+      if (!target) return true;
+      const r = target.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const visiblePx = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      return visiblePx > Math.min(r.height, vh) * 0.12;
+    }
+
+    function updateMiniPreviewVisibility() {
+      const mini = document.getElementById('miniLivePreview');
+      if (!mini) return;
+      const decorateActive = !document.getElementById('stepDecorate').classList.contains('hidden');
+      if (decorateActive && !isMainPreviewVisible()) {
+        mini.classList.remove('hidden');
+        renderMiniPreview();
+      } else {
+        mini.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('scroll', updateMiniPreviewVisibility, { passive: true });
+    window.addEventListener('resize', updateMiniPreviewVisibility);
+
+    function renderMiniPreview() {
+      const wrap = document.getElementById('miniLivePreview');
+      const mini = document.getElementById('miniPreviewCanvas');
+      const main = document.getElementById('photoCanvas');
+      if (!wrap || !mini || !main || wrap.classList.contains('hidden')) return;
+      const scale = Math.min(210 / main.height, 150 / main.width);
+      const cssW = Math.round(main.width * scale);
+      const cssH = Math.round(main.height * scale);
+      const dpr = window.devicePixelRatio || 1;
+      mini.width = cssW * dpr;
+      mini.height = cssH * dpr;
+      mini.style.width = cssW + 'px';
+      mini.style.height = cssH + 'px';
+      mini.getContext('2d').drawImage(main, 0, 0, mini.width, mini.height);
+    }
+
+    function scrollToMainPreview() {
+      const target = document.getElementById('canvasInteractContainer');
+      if (!target) return;
+      // 스티키 헤더에 가려지지 않도록 오프셋을 두고, smooth 미지원 브라우저는 즉시 이동
+      const y = window.scrollY + target.getBoundingClientRect().top - 76;
+      if ('scrollBehavior' in document.documentElement.style) {
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      } else {
+        window.scrollTo(0, y);
+      }
     }
 
     // --- Camera Handler (WebRTC) ---
@@ -1190,6 +1253,7 @@
 
     function onAdjustInput() {
       readAdjustmentInputs();
+      updateMiniPreviewVisibility();
       if (adjustRafPending) return;
       adjustRafPending = true;
       requestAnimationFrame(() => {
@@ -1364,6 +1428,8 @@
         ctx.fillText(stk.emoji, posX, posY);
         ctx.restore();
       });
+
+      renderMiniPreview();
     }
 
     // Helper: Slot Painter with cover layout centering
