@@ -58,6 +58,34 @@
     .flash {
       animation: flash-animation 0.3s ease-out forwards;
     }
+    /* Light-touch adjustment sliders (pastel themed) */
+    .adj-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #EADBCB;
+      outline: none;
+      cursor: pointer;
+    }
+    .adj-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #E8A0B4;
+      border: 2px solid #FFFDF8;
+      box-shadow: 0 1px 4px rgba(107, 86, 71, 0.35);
+    }
+    .adj-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #E8A0B4;
+      border: 2px solid #FFFDF8;
+      box-shadow: 0 1px 4px rgba(107, 86, 71, 0.35);
+    }
   </style>
   <!-- Firebase App & Storage Compatibility SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -270,12 +298,61 @@
                 ✨ 감성 필터 적용 (사진전용)
               </h4>
               <div class="grid grid-cols-3 gap-2">
-                <button onclick="applyFilter('none')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">원본 그대로</button>
-                <button onclick="applyFilter('grayscale')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">감성 흑백</button>
-                <button onclick="applyFilter('sepia')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">빈티지 브라운</button>
-                <button onclick="applyFilter('warm')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">따뜻한 봄날</button>
-                <button onclick="applyFilter('cool')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">푸르던 여름</button>
-                <button onclick="applyFilter('bright')" class="py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">투명 브라이트</button>
+                <button onclick="applyFilter('none')" id="btnFilter_none" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">원본 그대로</button>
+                <button onclick="applyFilter('grayscale')" id="btnFilter_grayscale" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">감성 흑백</button>
+                <button onclick="applyFilter('sepia')" id="btnFilter_sepia" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">빈티지 브라운</button>
+                <button onclick="applyFilter('warm')" id="btnFilter_warm" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">따뜻한 봄날</button>
+                <button onclick="applyFilter('cool')" id="btnFilter_cool" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">푸르던 여름</button>
+                <button onclick="applyFilter('bright')" id="btnFilter_bright" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">투명 브라이트</button>
+                <button onclick="applyFilter('film')" id="btnFilter_film" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">레트로 필름</button>
+                <button onclick="applyFilter('pinkmood')" id="btnFilter_pinkmood" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">로맨틱 핑크</button>
+                <button onclick="applyFilter('lavender')" id="btnFilter_lavender" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">몽환 라벤더</button>
+                <button onclick="applyFilter('fog')" id="btnFilter_fog" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">새벽 안개</button>
+                <button onclick="applyFilter('vivid')" id="btnFilter_vivid" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">쨍한 비비드</button>
+                <button onclick="applyFilter('noir')" id="btnFilter_noir" class="filter-btn py-2 bg-[#F6EDE2] hover:bg-[#F0E3D3] text-xs font-semibold rounded-lg text-[#7A6455] transition">시크 느와르</button>
+              </div>
+            </div>
+
+            <!-- Light-touch Beauty Adjustments (SNOW-style, subtle ranges) -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <h4 class="text-sm font-bold text-[#8C7563] flex items-center gap-1.5">
+                  🎚️ 라이트 보정 (사진전용)
+                </h4>
+                <button onclick="resetAdjustments()" class="text-[10px] text-[#D98C86] hover:underline">보정 초기화</button>
+              </div>
+              <p class="text-[11px] text-[#B3A191] mb-3">필터 위에 살짝 얹는 자연스러운 보정이에요. 뽀샤시를 올리면 피부가 은은하게 부드러워져요!</p>
+              <div class="flex flex-col gap-3 p-3.5 bg-[#F8F1E8] rounded-xl border border-[#EFE2D2]">
+                <label class="flex items-center gap-2.5">
+                  <span class="w-[74px] shrink-0 text-[11px] font-bold text-[#8C7563]">☀️ 밝기</span>
+                  <input type="range" id="adjBrightness" class="adj-range flex-1" min="80" max="120" value="100" oninput="onAdjustInput()">
+                  <span id="adjBrightnessVal" class="w-8 shrink-0 text-right text-[10px] font-bold text-[#B3A191]">0</span>
+                </label>
+                <label class="flex items-center gap-2.5">
+                  <span class="w-[74px] shrink-0 text-[11px] font-bold text-[#8C7563]">🌗 대비</span>
+                  <input type="range" id="adjContrast" class="adj-range flex-1" min="80" max="120" value="100" oninput="onAdjustInput()">
+                  <span id="adjContrastVal" class="w-8 shrink-0 text-right text-[10px] font-bold text-[#B3A191]">0</span>
+                </label>
+                <label class="flex items-center gap-2.5">
+                  <span class="w-[74px] shrink-0 text-[11px] font-bold text-[#8C7563]">🌈 채도</span>
+                  <input type="range" id="adjSaturation" class="adj-range flex-1" min="60" max="140" value="100" oninput="onAdjustInput()">
+                  <span id="adjSaturationVal" class="w-8 shrink-0 text-right text-[10px] font-bold text-[#B3A191]">0</span>
+                </label>
+                <label class="flex items-center gap-2.5">
+                  <span class="w-[74px] shrink-0 text-[11px] font-bold text-[#8C7563]">🌡️ 온도</span>
+                  <input type="range" id="adjWarmth" class="adj-range flex-1" min="-30" max="30" value="0" oninput="onAdjustInput()">
+                  <span id="adjWarmthVal" class="w-8 shrink-0 text-right text-[10px] font-bold text-[#B3A191]">0</span>
+                </label>
+                <label class="flex items-center gap-2.5">
+                  <span class="w-[74px] shrink-0 text-[11px] font-bold text-[#8C7563]">🫧 뽀샤시</span>
+                  <input type="range" id="adjSmooth" class="adj-range flex-1" min="0" max="100" value="0" oninput="onAdjustInput()">
+                  <span id="adjSmoothVal" class="w-8 shrink-0 text-right text-[10px] font-bold text-[#B3A191]">0</span>
+                </label>
+                <label class="flex items-center gap-2.5">
+                  <span class="w-[74px] shrink-0 text-[11px] font-bold text-[#8C7563]">🖼️ 비네트</span>
+                  <input type="range" id="adjVignette" class="adj-range flex-1" min="0" max="100" value="0" oninput="onAdjustInput()">
+                  <span id="adjVignetteVal" class="w-8 shrink-0 text-right text-[10px] font-bold text-[#B3A191]">0</span>
+                </label>
               </div>
             </div>
 
@@ -506,10 +583,15 @@
     let countdownInterval = null;
 
     // Decorate options state
-    let activeFrameColor = 'white'; 
-    let activeFilter = 'none'; 
+    let activeFrameColor = 'white';
+    let activeFilter = 'none';
     let selectedStickerIcon = null;
-    let stickers = []; 
+    let stickers = [];
+
+    // Light-touch adjustment state (100 = neutral for the first three, 0 = neutral for the rest)
+    const ADJUST_DEFAULTS = { brightness: 100, contrast: 100, saturation: 100, warmth: 0, smooth: 0, vignette: 0 };
+    let adjustments = { ...ADJUST_DEFAULTS };
+    let adjustRafPending = false;
 
     // MediaRecorder State for BTS Video
     let mediaRecorder = null;
@@ -1054,6 +1136,8 @@
       stickers = [];
       activeFilter = 'none';
       activeFrameColor = 'white';
+      resetAdjustments(false);
+      syncFilterButtons();
 
       setTimeout(() => {
         updateCanvas();
@@ -1067,7 +1151,63 @@
 
     function applyFilter(filterName) {
       activeFilter = filterName;
+      syncFilterButtons();
       updateCanvas();
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#F5C3D1]', 'ring-2', 'ring-[#E698AF]', 'text-[#6D4552]');
+        btn.classList.add('bg-[#F6EDE2]');
+      });
+      const activeBtn = document.getElementById(`btnFilter_${activeFilter}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-[#F6EDE2]');
+        activeBtn.classList.add('bg-[#F5C3D1]', 'ring-2', 'ring-[#E698AF]', 'text-[#6D4552]');
+      }
+    }
+
+    // --- Light-touch Adjustment Controls (SNOW-style, subtle by design) ---
+    function readAdjustmentInputs() {
+      adjustments.brightness = parseInt(document.getElementById('adjBrightness').value, 10);
+      adjustments.contrast = parseInt(document.getElementById('adjContrast').value, 10);
+      adjustments.saturation = parseInt(document.getElementById('adjSaturation').value, 10);
+      adjustments.warmth = parseInt(document.getElementById('adjWarmth').value, 10);
+      adjustments.smooth = parseInt(document.getElementById('adjSmooth').value, 10);
+      adjustments.vignette = parseInt(document.getElementById('adjVignette').value, 10);
+      updateAdjustmentLabels();
+    }
+
+    function updateAdjustmentLabels() {
+      const signed = v => (v > 0 ? `+${v}` : `${v}`);
+      document.getElementById('adjBrightnessVal').textContent = signed(adjustments.brightness - 100);
+      document.getElementById('adjContrastVal').textContent = signed(adjustments.contrast - 100);
+      document.getElementById('adjSaturationVal').textContent = signed(adjustments.saturation - 100);
+      document.getElementById('adjWarmthVal').textContent = signed(adjustments.warmth);
+      document.getElementById('adjSmoothVal').textContent = `${adjustments.smooth}`;
+      document.getElementById('adjVignetteVal').textContent = `${adjustments.vignette}`;
+    }
+
+    function onAdjustInput() {
+      readAdjustmentInputs();
+      if (adjustRafPending) return;
+      adjustRafPending = true;
+      requestAnimationFrame(() => {
+        adjustRafPending = false;
+        updateCanvas();
+      });
+    }
+
+    function resetAdjustments(redraw = true) {
+      adjustments = { ...ADJUST_DEFAULTS };
+      document.getElementById('adjBrightness').value = ADJUST_DEFAULTS.brightness;
+      document.getElementById('adjContrast').value = ADJUST_DEFAULTS.contrast;
+      document.getElementById('adjSaturation').value = ADJUST_DEFAULTS.saturation;
+      document.getElementById('adjWarmth').value = ADJUST_DEFAULTS.warmth;
+      document.getElementById('adjSmooth').value = ADJUST_DEFAULTS.smooth;
+      document.getElementById('adjVignette').value = ADJUST_DEFAULTS.vignette;
+      updateAdjustmentLabels();
+      if (redraw) updateCanvas();
     }
 
     // Sticker controls
@@ -1234,12 +1374,13 @@
         ctx.rect(x, y, w, h);
         ctx.clip();
 
-        applyCanvasFilters(ctx);
+        const baseFilter = getCombinedFilter();
+        ctx.filter = baseFilter;
 
         const img = capturedFrames[index];
         const imgRatio = img.width / img.height;
         const slotRatio = w / h;
-        
+
         let drawW, drawH, drawX, drawY;
 
         if (imgRatio > slotRatio) {
@@ -1255,6 +1396,33 @@
         }
 
         ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+        // 뽀샤시(소프트 글로우): 같은 사진을 살짝 블러+밝기 올려 반투명으로 한 번 더 얹는다
+        if (adjustments.smooth > 0) {
+          const s = adjustments.smooth / 100;
+          const blurPx = (2 + s * 4).toFixed(1);
+          ctx.globalAlpha = s * 0.55;
+          ctx.filter = (baseFilter === 'none' ? '' : baseFilter + ' ') + `blur(${blurPx}px) brightness(1.05)`;
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.filter = 'none';
+
+        // 비네트: 컷 가장자리를 은은하게 어둡게
+        if (adjustments.vignette > 0) {
+          const v = adjustments.vignette / 100;
+          const cx = x + w / 2;
+          const cy = y + h / 2;
+          const outerR = Math.hypot(w, h) / 2;
+          const grad = ctx.createRadialGradient(cx, cy, outerR * 0.35, cx, cy, outerR);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(0.6, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, `rgba(0,0,0,${(v * 0.45).toFixed(2)})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, w, h);
+        }
+
         ctx.restore();
       } else {
         ctx.fillStyle = '#E4E4E7';
@@ -1314,28 +1482,41 @@
       ctx.restore();
     }
 
-    function applyCanvasFilters(ctx) {
+    function getPresetFilter() {
       switch (activeFilter) {
-        case 'grayscale':
-          ctx.filter = 'grayscale(100%) contrast(1.1)';
-          break;
-        case 'sepia':
-          ctx.filter = 'sepia(85%) contrast(0.95) brightness(1.05)';
-          break;
-        case 'warm':
-          ctx.filter = 'saturate(1.2) sepia(12%) hue-rotate(-5deg)';
-          break;
-        case 'cool':
-          ctx.filter = 'saturate(0.9) hue-rotate(15deg) contrast(1.05)';
-          break;
-        case 'bright':
-          ctx.filter = 'brightness(1.15) contrast(1.05) saturate(1.1)';
-          break;
-        case 'none':
-        default:
-          ctx.filter = 'none';
-          break;
+        case 'grayscale': return 'grayscale(100%) contrast(1.1)';
+        case 'sepia': return 'sepia(85%) contrast(0.95) brightness(1.05)';
+        case 'warm': return 'saturate(1.2) sepia(12%) hue-rotate(-5deg)';
+        case 'cool': return 'saturate(0.9) hue-rotate(15deg) contrast(1.05)';
+        case 'bright': return 'brightness(1.15) contrast(1.05) saturate(1.1)';
+        case 'film': return 'sepia(22%) saturate(0.85) contrast(0.92) brightness(1.08)';
+        case 'pinkmood': return 'saturate(1.18) hue-rotate(-8deg) brightness(1.06) contrast(0.98)';
+        case 'lavender': return 'hue-rotate(14deg) saturate(0.92) brightness(1.08) contrast(0.94)';
+        case 'fog': return 'contrast(0.85) brightness(1.12) saturate(0.78)';
+        case 'vivid': return 'saturate(1.35) contrast(1.12) brightness(1.02)';
+        case 'noir': return 'grayscale(100%) contrast(1.35) brightness(0.95)';
+        default: return '';
       }
+    }
+
+    // 슬라이더 보정값을 CSS 필터 문자열로 변환 (뽀샤시·비네트는 별도 패스로 처리)
+    function getAdjustmentFilter() {
+      const parts = [];
+      if (adjustments.brightness !== 100) parts.push(`brightness(${(adjustments.brightness / 100).toFixed(2)})`);
+      if (adjustments.contrast !== 100) parts.push(`contrast(${(adjustments.contrast / 100).toFixed(2)})`);
+      if (adjustments.saturation !== 100) parts.push(`saturate(${(adjustments.saturation / 100).toFixed(2)})`);
+      const w = adjustments.warmth;
+      if (w > 0) {
+        parts.push(`sepia(${Math.round(w * 0.9)}%) saturate(${(1 + w * 0.004).toFixed(2)})`);
+      } else if (w < 0) {
+        parts.push(`hue-rotate(${Math.round(-w * 0.5)}deg) saturate(${(1 + w * 0.003).toFixed(2)})`);
+      }
+      return parts.join(' ');
+    }
+
+    function getCombinedFilter() {
+      const combined = [getPresetFilter(), getAdjustmentFilter()].filter(Boolean).join(' ');
+      return combined || 'none';
     }
 
     function generateFinalImage() {
